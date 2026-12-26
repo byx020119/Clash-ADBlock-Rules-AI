@@ -1,47 +1,67 @@
 # Clash-ADBlock-Rules-AI
 
-面向 **Clash / mihomo** 内核（兼容 `clash.md`、Clash Verge Rev、FlClash 等）的 AI 增强分流与去广告配置，规则**单一来源自动同步**自 [Shadowrocket-ADBlock-Rules-AI](https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI)（`main` 分支 V2 正式版），并自动编译为低内存占用的 **`.mrs` 二进制规则集**。
+面向 **Clash / mihomo** 内核（兼容 [`clash.md`](https://clash.md/)、Clash Verge Rev、FlClash、Mihomo Party 等）的 AI 增强分流与去广告配置。
 
-> [!NOTE]
-> **当前为私人仓库阶段**：私有仓库的 `raw.githubusercontent.com` 链接无法被客户端直接免鉴权拉取。建议先下载本仓库生成的 **`configs/standalone-lite.yaml`**（或 `standalone-standard.yaml`）独立版文件，填入你的机场订阅链接后直接导入 `clash.md` 使用；日后将仓库转为公开后，即可直接改用超轻量的远程 MRS 版本（`configs/lite.yaml` / `configs/standard.yaml`）。
+所有规则**单一来源每日自动同步**自 [Shadowrocket-ADBlock-Rules-AI](https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI)（`main` 分支 V2 正式版），经 SHA-256 校验后自动拆分为独立的 `rule-providers`，并调用官方 `mihomo` 编译为低内存占用的 **`.mrs` 二进制规则集**，兼顾 iOS Packet Tunnel 内存限制与桌面端全平台复用。
 
 ---
 
-## 同步规则构成
+## 推荐配置（远程 MRS 热更新版）
 
-所有规则均由 [每日同步工作流](.github/workflows/sync-clash.yml) 自动拉取上游最新 V2 产物、校对 SHA-256 并编译 `.mrs` 后生成（下方数量随构建自动更新）：
+配置本体仅约 **5 KB**，内置分服务策略组、防泄漏 DNS 与 Tailscale 节点，规则集每日通过 `rule-providers` 自动热更新，无需反复重新导入配置。首次使用建议选择 **Standard**（点开下方文件后，点击右上角 **Raw** 或下载按钮即可获取）：
 
-| 规则集 | 用途 | 规则数 | 产物路径 |
-| :--- | :--- | ---: | :--- |
-| **Claude / Claude Code** | Anthropic、登录认证、KYC、API 与开发工具 | <!--count:p0.claude-->60 | `rules/p0/claude.list` |
-| **Meta Muse** | Muse、Meta AI、账号与相关后端 | <!--count:p0.muse-->33 | `rules/p0/muse.list` |
-| **三代 Siri（含二代）** | Apple Intelligence、PCC 与新版 Siri AI 接入点 | <!--count:p0.siri3-->32 | `rules/p0/siri3.list` |
-| **Telegram 推送** | Apple APNs 域名与网段 | <!--count:p0.telegram-->10 | `rules/p0/telegram.list` |
-| **专项去重合集（P0）** | 以上全部专项（另单独保留 `siri2.list` 共 <!--count:p0.siri2-->21 条） | <!--count:p0.total-->135 | `rules/p0/all.list` |
-| **国内业务直连** | `felixonmars` + `v2fly` 双源核验、精准根域与苹果基础直连 | <!--count:cn.total-->3,763 | `rules/domain/cn.mrs` |
-| **海外例外** | `wetv.qq.com`、`tiktok.com`、`vibes.ai`、`google.cn` 等 | <!--count:overseas.total-->42 | `rules/domain/overseas.mrs` |
-| **广告拦截（Lite）** | 仅拦截经 AWAvenue + anti-AD 交叉复核的精确广告主机 | <!--count:ads.lite-->636 | `rules/domain/ads-lite.mrs` |
-| **广告拦截（Standard）** | 精确主机 + 广告后缀（<!--count:ads.standard.domain-->60,853）+ IPv4 拦截（<!--count:ads.standard.ip-->108） | <!--count:ads.standard.total-->60,961 | `rules/domain/ads-standard.mrs` + `rules/ipcidr/ads-standard-ip.mrs` |
-| **本地与私网直连** | `localhost`、`.lan`/`.local` 与私网网段 | <!--count:local.total-->12 | `rules/domain/local.mrs` + `rules/ipcidr/local.mrs` |
+| 版本 | 适用说明 | 配置文件 |
+| :--- | :--- | :--- |
+| **Standard 标准版（推荐）** | 精确广告主机 + 广告后缀 + IPv4 拦截（`.mrs` 压缩加载，低内存） | [`configs/standard.yaml`](configs/standard.yaml) |
+| **Lite 轻量版** | 仅拦截经双源复核的精确广告主机，误拦风险最低 | [`configs/lite.yaml`](configs/lite.yaml) |
+
+<details>
+<summary>离线 / 零外链环境备用：独立内联版（Standalone）</summary>
+
+如果所处网络不方便直接拉取 GitHub 规则集，或希望将全部规则打包在单文件中离线使用，可选用独立内联版（所有规则均以 `type: inline` 内置，不依赖外部 `rule-providers`）：
+
+- **Standalone Standard**：[`configs/standalone-standard.yaml`](configs/standalone-standard.yaml)
+- **Standalone Lite**：[`configs/standalone-lite.yaml`](configs/standalone-lite.yaml)
+
+</details>
+
+---
+
+## 规则集清单（支持单独引用）
+
+已有自用 Clash / mihomo 配置的用户，可直接点开下表任意文件复制 **Raw** 直链，通过 `rule-providers` 按需订阅（均每日随 [同步工作流](.github/workflows/sync-clash.yml) 自动更新）：
+
+| 规则集 | 用途 | 规则数 | Behavior / Format | 产物路径 |
+| :--- | :--- | ---: | :--- | :--- |
+| **Claude / Claude Code** | Anthropic、登录认证、KYC、API 与开发工具 | <!--count:p0.claude-->60 | `classical` / `text` | [`rules/p0/claude.list`](rules/p0/claude.list) |
+| **Meta Muse** | Muse、Meta AI、账号与相关后端 | <!--count:p0.muse-->33 | `classical` / `text` | [`rules/p0/muse.list`](rules/p0/muse.list) |
+| **三代 Siri（含二代）** | Apple Intelligence、PCC 与新版 Siri AI 接入点 | <!--count:p0.siri3-->32 | `classical` / `text` | [`rules/p0/siri3.list`](rules/p0/siri3.list) |
+| **Telegram 推送** | Apple APNs 域名与网段 | <!--count:p0.telegram-->10 | `classical` / `text` | [`rules/p0/telegram.list`](rules/p0/telegram.list) |
+| **专项去重合集（P0）** | 以上全部专项（另保留 [`siri2.list`](rules/p0/siri2.list) 共 <!--count:p0.siri2-->21 条） | <!--count:p0.total-->135 | `classical` / `text` | [`rules/p0/all.list`](rules/p0/all.list) |
+| **国内业务直连** | `felixonmars` + `v2fly` 双源核验、精准根域与苹果基础直连 | <!--count:cn.total-->3,763 | `domain` / `mrs` | [`rules/domain/cn.mrs`](rules/domain/cn.mrs) · [`cn.txt`](rules/domain/cn.txt) |
+| **海外例外** | `wetv.qq.com`、`tiktok.com`、`vibes.ai`、`google.cn` 等 | <!--count:overseas.total-->42 | `domain` / `mrs` | [`rules/domain/overseas.mrs`](rules/domain/overseas.mrs) · [`overseas.txt`](rules/domain/overseas.txt) |
+| **广告拦截（Lite）** | 仅拦截经 AWAvenue + anti-AD 交叉复核的精确广告主机 | <!--count:ads.lite-->636 | `domain` / `mrs` | [`rules/domain/ads-lite.mrs`](rules/domain/ads-lite.mrs) · [`ads-lite.txt`](rules/domain/ads-lite.txt) |
+| **广告拦截（Standard）** | 精确主机 + 广告后缀（<!--count:ads.standard.domain-->60,853）+ IPv4 拦截（<!--count:ads.standard.ip-->108） | <!--count:ads.standard.total-->60,961 | `domain` + `ipcidr` / `mrs` | [`ads-standard.mrs`](rules/domain/ads-standard.mrs) · [`ads-standard-ip.mrs`](rules/ipcidr/ads-standard-ip.mrs) |
+| **本地与私网直连** | `localhost`、`.lan`/`.local` 与私网网段 | <!--count:local.total-->12 | `domain` + `ipcidr` / `mrs` | [`local.mrs`](rules/domain/local.mrs) · [`local.mrs (ip)`](rules/ipcidr/local.mrs) |
 
 ---
 
 ## 快速上手（以 `clash.md` 为例）
 
-### 1. 准备配置文件
-
-- **私有仓库阶段（推荐现在用）**：下载 [`configs/standalone-lite.yaml`](configs/standalone-lite.yaml)（体积约 170 KB，规则全部内置为 `type: inline`，无任何外链依赖；如需完整广告拦截可选 [`configs/standalone-standard.yaml`](configs/standalone-standard.yaml)）。
-- **日后仓库公开后**：改用 [`configs/standard.yaml`](configs/standard.yaml) 或 [`configs/lite.yaml`](configs/lite.yaml)，通过 `rule-providers` 每天自动同步 `.mrs` 二进制规则集，iPhone 内存占用更低。
-
-### 2. 填入机场订阅并导入
-
-1. 打开下载好的 YAML 文件，找到 `proxy-providers.Airport.url`，将占位符替换成你自己的机场 Clash 订阅链接。
-2. 如需给 Claude / Muse 叠加静态家宽落地（链式代理），取消 `proxies` 中 `美国纯净家宽` 与 `Claude专用` 中的对应注释并填入参数即可。
-3. 将改好的文件通过隔空投送 / iCloud Drive 传到 iPhone，在 **Clash（clash.md）→ 配置 → 右上角 ＋** 中导入。
-4. 进入 **代理** 页面：
-   - 为 **`日常代理`** 选择低延迟主力节点，为 **`Claude专用`** 选择干净的美国或新加坡节点；`Muse专用` 和 `Siri与推送` 默认跟随 `Claude专用`，可随时独立切换。
-   - 点击节点列表中的 **`Tailscale`**，直接通过浏览器授权登录即可与代理分流共存（若仅偶尔访问内网，可在配置中取消 `idle-session-timeout: 300` 的注释）。
-5. 回到 **首页** 确认模式为「规则」并开启连接；首次启用后到 **更多 → DNS → DNS 查询** 依次清空 DNS 缓存与 Fake-IP 缓存即可完成切换。
+1. **下载配置并填入机场订阅**
+   下载 [`configs/standard.yaml`](configs/standard.yaml)（或 [`configs/lite.yaml`](configs/lite.yaml)），找到 `proxy-providers.Airport.url`，将占位符替换为你自己的机场 Clash 订阅链接。
+   > **安全提醒**：请勿将包含个人订阅 Token、静态家宽账号或密码的配置文件上传到公开仓库。
+2. **（可选）叠加静态家宽落地与 Tailscale**
+   - 如需给 Claude / Muse 使用静态住宅 IP 链式代理，取消 `proxies` 中 `美国纯净家宽` 与 `Claude专用` 中的对应注释并按实际参数填写即可。
+   - 配置已内置 `Tailscale` 节点；如果仅偶尔访问内网，可取消 `idle-session-timeout: 300` 注释以在闲置 5 分钟后自动休眠省电（`clash.md >= 1.0.23`）。
+3. **导入客户端并选择节点**
+   - 将改好的 `.yaml` 导入 **Clash（`clash.md`）→ 配置 → 右上角 ＋**（若机场限制客户端 UA，可在节点来源中将下载身份切换为 `FlClash` 或 `Clash Verge`）。
+   - 进入 **代理** 页面：为 **`日常代理`** 选择低延迟主力节点，为 **`Claude专用`** 选择干净的美国 / 新加坡节点；`Muse专用` 和 `Siri与推送` 默认跟随 `Claude专用`，可随时独立切换。
+   - 如使用内网穿透，点进 **`Tailscale`** 节点按提示通过浏览器授权登录即可与代理分流共存。
+4. **开启连接与防泄漏推荐设置**
+   - 回到 **首页** 确认模式为「规则」并开启连接（iOS / macOS 上 `clash.md` 通过 Apple Packet Tunnel 原生接管全机流量，无需另行配置 `tun:`）。
+   - 建议在 **更多 → 客户端设置** 中开启 **「不让网页查到真实 IP」**（拦截 STUN 防止 WebRTC 泄漏真实公网 IP；网页音视频通话异常时可临时关闭），若使用不支持 UDP 的节点可将 **「UDP 兜底」** 设为 **「拒绝 QUIC」**。
+   - 首次切换配置后，到 **更多 → DNS → DNS 查询** 依次点击「清空 DNS 缓存」与「清空 Fake-IP 缓存」即可完成验收。
 
 ---
 
@@ -51,9 +71,9 @@
 Tailscale 内网 → 本地与私网直连 → 专项代理（Claude / Muse / Siri 3 / Telegram）→ 广告拦截 → 海外例外 → 国内业务直连 → GEOIP,CN,DIRECT → MATCH,日常代理
 ```
 
-- **精准复刻 V2 语义**：国内白名单转换为 mihomo `domain` 格式时严格区分精确主机（如 `hupu.com`）与后缀匹配（如 `+.douyin.com`），不会把广告子域连带放行。
+- **精准复刻 V2 语义**：国内白名单转换为 mihomo `domain` 格式时严格区分精确根域（如 `hupu.com`）与后缀匹配（如 `+.douyin.com`），避免误放行广告子域；海外例外优先于国内白名单。
 - **Fake-IP + 双层 DoH 防泄漏**：默认启用 `fake-ip` 与 `respect-rules: true`，国内直连走阿里 / 腾讯 DoH，海外例外与未命中域名走 Cloudflare / Google DoH；`fake-ip-filter` 不包含 `*.ls.apple.com` 与 `+.ts.net`，兼顾 Apple Intelligence 定位与 Tailscale MagicDNS。
-- **单源维护**：平时只需维护 [Shadowrocket-ADBlock-Rules-AI](https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI)，本仓库会在每天上午自动拉取最新改动、编译 `.mrs` 并通过全部单测后发布。
+- **单源自动同步**：日常只需维护上游 [Shadowrocket-ADBlock-Rules-AI](https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI)，本仓库会在每天上午 10:47（CST）自动拉取最新改动、编译 `.mrs` 并通过回归测试后发布。
 
 ---
 
@@ -64,4 +84,4 @@ python3 -B scripts/build_clash.py --mihomo /path/to/mihomo --mihomo-version v1.1
 python3 -B -m unittest discover -s tests -v
 ```
 
-完整构建校验信息见 [manifest.json](manifest.json)，上游规则来源与第三方许可声明见 [NOTICE](NOTICE) 与 [LICENSE](LICENSE)。
+完整构建校验与上游版本信息见 [manifest.json](manifest.json)，规则来源与第三方许可声明见 [NOTICE](NOTICE) 与 [LICENSE](LICENSE)。
