@@ -108,6 +108,12 @@ proxy-groups:
     use:
       - Airport
 
+  - name: Tailnet
+    type: select
+    proxies:
+      - Tailscale
+      - DIRECT
+
   - name: 广告拦截
     type: select
     proxies:
@@ -172,8 +178,8 @@ rule-providers:
 
 rules:
   # Tailscale 内网与 MagicDNS（fake-ip 模式下这两条即可自动解析）
-  - DOMAIN-SUFFIX,ts.net,Tailscale
-  - IP-CIDR,100.64.0.0/10,Tailscale,no-resolve
+  - DOMAIN-SUFFIX,ts.net,Tailnet
+  - IP-CIDR,100.64.0.0/10,Tailnet,no-resolve
 
   # 本地与私网直连
   - RULE-SET,local-domain,DIRECT
