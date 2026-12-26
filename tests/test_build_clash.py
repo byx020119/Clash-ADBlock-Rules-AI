@@ -409,17 +409,27 @@ class BuiltArtifactTests(unittest.TestCase):
                 # Tailscale node & proxy groups
                 proxy_names = {p["name"] for p in data["proxies"]}
                 self.assertIn("Tailscale", proxy_names)
-                group_names = [g["name"] for g in data["proxy-groups"]]
-                for expected in ("日常代理", "Claude专用", "Muse专用", "Siri与推送", "广告拦截"):
-                    self.assertIn(expected, group_names)
+                groups_by_name = {g["name"]: g for g in data["proxy-groups"]}
+                for expected in (
+                    "日常代理",
+                    "Claude专用",
+                    "Muse专用",
+                    "Siri与推送",
+                    "Tailnet",
+                    "广告拦截",
+                ):
+                    self.assertIn(expected, groups_by_name)
+                tailnet = groups_by_name["Tailnet"]
+                self.assertEqual(tailnet["type"], "select")
+                self.assertEqual(tailnet["proxies"][0], "Tailscale")
 
                 # Exact priority order
                 rules = data["rules"]
                 self.assertEqual(
                     rules[:2],
                     [
-                        "DOMAIN-SUFFIX,ts.net,Tailscale",
-                        "IP-CIDR,100.64.0.0/10,Tailscale,no-resolve",
+                        "DOMAIN-SUFFIX,ts.net,Tailnet",
+                        "IP-CIDR,100.64.0.0/10,Tailnet,no-resolve",
                     ],
                 )
                 self.assertLess(

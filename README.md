@@ -26,14 +26,14 @@
 **Standard 标准版**
 <!--raw:standard-url-->
 ```text
-https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml
+configs/standard.yaml
 ```
 <!--/raw:standard-url-->
 
 **Lite 轻量版**
 <!--raw:lite-url-->
 ```text
-https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml
+configs/lite.yaml
 ```
 <!--/raw:lite-url-->
 
@@ -42,14 +42,14 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 **Standard 标准版**
 <!--raw:standard-install-->
 ```text
-clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Fstandard.yaml
+configs/standard.yaml
 ```
 <!--/raw:standard-install-->
 
 **Lite 轻量版**
 <!--raw:lite-install-->
 ```text
-clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Flite.yaml
+configs/lite.yaml
 ```
 <!--/raw:lite-install-->
 
@@ -90,9 +90,9 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
 2. **填入你的机场订阅链接**
    点开刚导入配置的详情页，进入 **代理集合（`Airport`）**，将占位地址 `https://example.com/your-clash-subscription` 替换为你自己的机场 Clash 订阅地址并保存（若机场限制客户端 UA，可在节点来源中将下载身份切换为 `FlClash` 或 `Clash Verge`）。
    > **安全提醒**：请勿将包含个人订阅 Token、静态家宽账号或密码的配置文件上传到公开仓库。
-3. **（可选）叠加静态家宽落地与 Tailscale**
+3. **（可选）叠加静态家宽落地与 Tailscale 登录**
    - 如需给 Claude / Muse 使用静态住宅 IP 链式代理，编辑源码取消 `proxies` 中 `美国纯净家宽` 与 `Claude专用` 中的对应注释并按实际参数填写即可。
-   - 配置已内置 `Tailscale` 节点，进入 **代理** 页面点进该节点即可通过浏览器授权登录；如果仅偶尔访问内网，可取消 `idle-session-timeout: 300` 注释以在闲置 5 分钟后自动休眠省电（`clash.md >= 1.0.23`）。
+   - 配置已内置 **`Tailnet`** 策略组与 `Tailscale` 节点。连上 Clash 后进入 **代理** 页面展开 `Tailnet`，给 `Tailscale` 测一次延迟并等待约 10–30 秒，旁边出现 **「登录」** 按钮后点击跳浏览器授权即可与代理分流共存（登录成功后公网测速显示超时属正常现象，直接访问 `100.x` 内网地址即可）。若仅偶尔访问内网，可取消 `idle-session-timeout: 300` 注释以在闲置 5 分钟后自动休眠省电（`clash.md >= 1.0.23`）。
 4. **选定策略组出口并开启防泄漏设置**
    - 进入 **代理** 页面：为 **`日常代理`** 选择低延迟主力节点，为 **`Claude专用`** 选择干净的美国 / 新加坡节点；`Muse专用` 和 `Siri与推送` 默认跟随 `Claude专用`，可随时独立切换。
    - 回到 **首页** 确认模式为「规则」并开启连接（iOS / macOS 上 `clash.md` 通过 Apple Packet Tunnel 原生接管全机流量，无需另行配置 `tun:`）。
@@ -104,7 +104,7 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
 ## 分流顺序与 DNS 设计
 
 ```text
-Tailscale 内网 → 本地与私网直连 → 专项代理（Claude / Muse / Siri 3 / Telegram）→ 广告拦截 → 海外例外 → 国内业务直连 → GEOIP,CN,DIRECT → MATCH,日常代理
+Tailnet（Tailscale 内网）→ 本地与私网直连 → 专项代理（Claude / Muse / Siri 3 / Telegram）→ 广告拦截 → 海外例外 → 国内业务直连 → GEOIP,CN,DIRECT → MATCH,日常代理
 ```
 
 - **精准复刻 V2 语义**：国内白名单转换为 mihomo `domain` 格式时严格区分精确根域（如 `hupu.com`）与后缀匹配（如 `+.douyin.com`），避免误放行广告子域；海外例外优先于国内白名单。
