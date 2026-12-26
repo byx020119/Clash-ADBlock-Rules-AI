@@ -1,18 +1,194 @@
-"""Regression and structural checks for generated Clash / mihomo rulesets and configs."""
+"""Regression and structural checks for generated Clash / mihomo rulesets, QR codes, and configs."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
+import struct
 import sys
 import tempfile
 import unittest
+import zlib
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_clash as bc  # noqa: E402
+import qr_gen as qr  # noqa: E402
+
+
+def _eval_gf_poly(coeffs: list[int], x: int) -> int:
+    acc = 0
+    for c in coeffs:
+        acc = qr.gf_mul(acc, x) ^ c
+    return acc
+
+
+def _decode_qr_byte_mode(version: int, matrix: list[list[bool]]) -> str:
+    """Independent ISO/IEC 18004 verification: format, version, RS syndromes, and Byte payload."""
+    size = len(matrix)
+    if size != 17 + 4 * version:
+        raise AssertionError("unexpected matrix size")
+
+    # Verify dark module
+    if not matrix[size - 8][8]:
+        raise AssertionError("missing fixed dark module")
+
+    # Read format bits from both copies and confirm they match
+    fmt1 = 0
+    for i in range(6):
+        fmt1 |= int(matrix[i][8]) << i
+    fmt1 |= int(matrix[7][8]) << 6
+    fmt1 |= int(matrix[8][8]) << 7
+    fmt1 |= int(matrix[8][7]) << 8
+    for i in range(9, 15):
+        fmt1 |= int(matrix[8][14 - i]) << i
+
+    fmt2 = 0
+    for i in range(8):
+        fmt2 |= int(matrix[8][size - 1 - i]) << i
+    for i in range(8, 15):
+        fmt2 |= int(matrix[size - 15 + i][8]) << i
+
+    if fmt1 != fmt2:
+        raise AssertionError(f"format bit copies differ: {fmt1:#x} != {fmt2:#x}")
+
+    unmasked_fmt = fmt1 ^ 0x5412
+    ec_bits = (unmasked_fmt >> 13) & 0b11
+    mask = (unmasked_fmt >> 10) & 0b111
+    if ec_bits != qr._EC_M_FORMAT_BITS:
+        raise AssertionError(f"expected EC M format bits, got {ec_bits:#b}")
+    if fmt1 != qr.format_bits(ec_bits, mask):
+        raise AssertionError("format BCH check failed")
+
+    # Check both version info blocks for V >= 7
+    if version >= 7:
+        v1 = 0
+        v2 = 0
+        for i in range(18):
+            a = size - 11 + (i % 3)
+            b = i // 3
+            v1 |= int(matrix[b][a]) << i
+            v2 |= int(matrix[a][b]) << i
+        expected_v = qr.version_bits(version)
+        if v1 != expected_v or v2 != expected_v:
+            raise AssertionError("version info blocks mismatch")
+
+    _, is_func = qr._build_base_matrix(version)
+
+    # Read unmasked bits in zigzag order
+    bits: list[int] = []
+    upward = True
+    right = size - 1
+    while right >= 1:
+        if right == 6:
+            right = 5
+        ys = range(size - 1, -1, -1) if upward else range(size)
+        for y in ys:
+            for dx in (0, 1):
+                x = right - dx
+                if not is_func[y][x]:
+                    val = matrix[y][x] ^ qr._mask_bit(mask, x, y)
+                    bits.append(int(val))
+        upward = not upward
+        right -= 2
+
+    total_cw = qr._total_codewords(version)
+    codewords = [
+        sum(bits[i + j] << (7 - j) for j in range(8))
+        for i in range(0, total_cw * 8, 8)
+    ]
+
+    # De-interleave blocks and verify Reed-Solomon syndromes == 0
+    ec_len, num_blocks = qr._EC_M_SPECS[version]
+    num_short = num_blocks - (total_cw % num_blocks)
+    short_data = (total_cw // num_blocks) - ec_len
+    data_blocks: list[list[int]] = [[] for _ in range(num_blocks)]
+    ec_blocks: list[list[int]] = [[] for _ in range(num_blocks)]
+
+    pos = 0
+    max_data = short_data + (1 if num_short < num_blocks else 0)
+    for i in range(max_data):
+        for b in range(num_blocks):
+            if i < short_data or b >= num_short:
+                data_blocks[b].append(codewords[pos])
+                pos += 1
+    for _ in range(ec_len):
+        for b in range(num_blocks):
+            ec_blocks[b].append(codewords[pos])
+            pos += 1
+
+    for b in range(num_blocks):
+        full_block = data_blocks[b] + ec_blocks[b]
+        root = 1
+        for _ in range(ec_len):
+            if _eval_gf_poly(full_block, root) != 0:
+                raise AssertionError(f"non-zero RS syndrome in block {b}")
+            root = qr.gf_mul(root, 0x02)
+
+    stream: list[int] = []
+    for block in data_blocks:
+        for byte in block:
+            for shift in range(7, -1, -1):
+                stream.append((byte >> shift) & 1)
+
+    def take(n: int) -> int:
+        nonlocal cursor
+        val = 0
+        for _ in range(n):
+            val = (val << 1) | stream[cursor]
+            cursor += 1
+        return val
+
+    cursor = 0
+    mode = take(4)
+    if mode != 0b0100:
+        raise AssertionError(f"expected Byte mode 0b0100, got {mode:#b}")
+    length = take(8 if version <= 9 else 16)
+    decoded = bytes(take(8) for _ in range(length))
+    return decoded.decode("utf-8")
+
+
+def _verify_png(data: bytes) -> tuple[int, int]:
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise AssertionError("invalid PNG signature")
+    offset = 8
+    width = height = 0
+    seen_end = False
+    while offset < len(data):
+        length = struct.unpack(">I", data[offset : offset + 4])[0]
+        tag = data[offset + 4 : offset + 8]
+        payload = data[offset + 8 : offset + 8 + length]
+        crc = struct.unpack(">I", data[offset + 8 + length : offset + 12 + length])[0]
+        if (zlib.crc32(tag + payload) & 0xFFFFFFFF) != crc:
+            raise AssertionError(f"corrupt PNG CRC in {tag!r}")
+        if tag == b"IHDR":
+            width, height = struct.unpack(">II", payload[:8])
+        elif tag == b"IEND":
+            seen_end = True
+        offset += 12 + length
+    if not seen_end or width <= 0 or width != height:
+        raise AssertionError("incomplete or non-square PNG")
+    return width, height
+
+
+class QRCodeTests(unittest.TestCase):
+    def test_known_iso_format_and_version_vectors(self) -> None:
+        self.assertEqual(qr.format_bits(0b01, 0), 0x77C4)
+        self.assertEqual(qr.format_bits(0b00, 0), 0x5412)
+        self.assertEqual(qr.version_bits(7), 0x07C94)
+
+    def test_round_trip_clash_install_payloads(self) -> None:
+        base = f"https://raw.githubusercontent.com/{bc.TARGET_REPO}/{bc.TARGET_BRANCH}/configs"
+        for name in ("standard", "lite"):
+            payload = bc.clash_install_url(f"{base}/{name}.yaml")
+            version, matrix = qr.encode_qr(payload)
+            self.assertEqual(_decode_qr_byte_mode(version, matrix), payload)
+            png = qr.render_png(matrix, scale=6, border=4)
+            w, h = _verify_png(png)
+            self.assertEqual(w, (len(matrix) + 8) * 6)
+            self.assertEqual(w, h)
 
 
 class ConverterUnitTests(unittest.TestCase):
@@ -29,7 +205,7 @@ class ConverterUnitTests(unittest.TestCase):
         self.assertEqual(domains, ["+.douyin.com", "hupu.com"])
         self.assertEqual(ips, ["192.168.0.0/16", "fc00::/7"])
 
-    def test_synthetic_build_produces_valid_yaml(self) -> None:
+    def test_synthetic_build_produces_valid_yaml_and_qr(self) -> None:
         sample_conf = "\n".join(
             [
                 "[General]",
@@ -111,7 +287,13 @@ class ConverterUnitTests(unittest.TestCase):
             ):
                 parsed = yaml.safe_load((out / "configs" / name).read_text("utf-8"))
                 self.assertEqual(parsed["mode"], "rule")
+                self.assertEqual(
+                    parsed["proxy-providers"]["Airport"]["url"],
+                    bc.PLACEHOLDER_SUBSCRIPTION_URL,
+                )
                 self.assertEqual(parsed["rules"][-2:], ["GEOIP,CN,DIRECT", "MATCH,日常代理"])
+            for name in ("standard", "lite"):
+                _verify_png((out / "configs" / "qr" / f"{name}.png").read_bytes())
 
 
 @unittest.skipUnless(
@@ -143,6 +325,19 @@ class BuiltArtifactTests(unittest.TestCase):
             ):
                 path = ROOT / rel
                 self.assertTrue(path.is_file() and path.stat().st_size > 0, rel)
+
+        links_path = ROOT / "configs" / "qr" / "links.json"
+        if links_path.is_file():
+            links = json.loads(links_path.read_text("utf-8"))
+            for name in ("standard", "lite"):
+                png_bytes = (ROOT / "configs" / "qr" / f"{name}.png").read_bytes()
+                _verify_png(png_bytes)
+                self.assertEqual(bc.digest(png_bytes), links[name]["sha256"])
+                self.assertTrue(
+                    links[name]["payload"].startswith(
+                        "clash://install-config?rules=original&url=https%3A%2F%2F"
+                    )
+                )
 
     def test_rulesets_preserve_v2_guarantees(self) -> None:
         cn_lines = set((ROOT / "rules/domain/cn.txt").read_text("utf-8").splitlines())
@@ -192,6 +387,10 @@ class BuiltArtifactTests(unittest.TestCase):
                 data = yaml.safe_load((ROOT / "configs" / name).read_text("utf-8"))
                 self.assertEqual(data["mode"], "rule")
                 self.assertFalse(data["ipv6"])
+                self.assertEqual(
+                    data["proxy-providers"]["Airport"]["url"],
+                    bc.PLACEHOLDER_SUBSCRIPTION_URL,
+                )
 
                 # DNS checks
                 dns = data["dns"]
@@ -216,7 +415,13 @@ class BuiltArtifactTests(unittest.TestCase):
 
                 # Exact priority order
                 rules = data["rules"]
-                self.assertEqual(rules[:2], ["DOMAIN-SUFFIX,ts.net,Tailscale", "IP-CIDR,100.64.0.0/10,Tailscale,no-resolve"])
+                self.assertEqual(
+                    rules[:2],
+                    [
+                        "DOMAIN-SUFFIX,ts.net,Tailscale",
+                        "IP-CIDR,100.64.0.0/10,Tailscale,no-resolve",
+                    ],
+                )
                 self.assertLess(
                     rules.index("RULE-SET,p0-claude,Claude专用"),
                     rules.index("RULE-SET,overseas,日常代理"),

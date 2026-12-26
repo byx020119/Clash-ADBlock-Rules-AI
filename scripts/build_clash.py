@@ -11,13 +11,17 @@ from pathlib import Path
 import re
 import subprocess
 import time
+from urllib.parse import quote
 from urllib.request import Request, urlopen
+
+from qr_gen import encode_qr, render_png
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM_REPO = "byx020119/Shadowrocket-ADBlock-Rules-AI"
 UPSTREAM_BRANCH = "main"
 TARGET_REPO = "byx020119/Clash-ADBlock-Rules-AI"
 TARGET_BRANCH = "main"
+PLACEHOLDER_SUBSCRIPTION_URL = "https://example.com/your-clash-subscription"
 
 P0_NAMES = ("siri2", "siri3", "muse", "telegram", "claude", "all")
 UPSTREAM_FILES = (
@@ -201,6 +205,10 @@ def render_http_provider(
     ]
 
 
+def clash_install_url(config_url: str) -> str:
+    return f"clash://install-config?rules=original&url={quote(config_url, safe='')}"
+
+
 def render_config(
     *,
     profile: str,
@@ -217,7 +225,7 @@ def render_config(
     header = [
         f"# Clash / mihomo Routes / V2 / {profile} ({mode_label})",
         f"# Synced from https://github.com/{UPSTREAM_REPO}/commit/{upstream_rev}",
-        "# 使用前请将 proxy-providers.Airport.url 替换为你的机场 Clash 订阅链接",
+        "# 导入后请将 proxy-providers.Airport.url 替换为你的机场 Clash 订阅链接",
         "# 请勿公开包含个人订阅 Token 或代理凭据的配置文件",
         "",
         "mode: rule",
@@ -268,7 +276,8 @@ def render_config(
         "proxy-providers:",
         "  Airport:",
         "    type: http",
-        "    url: '把这里替换成你的机场Clash订阅链接'",
+        "    # 将下方示例链接替换为你自己的机场 Clash 订阅链接",
+        f"    url: '{PLACEHOLDER_SUBSCRIPTION_URL}'",
         "    interval: 86400",
         "    health-check:",
         "      enable: true",
@@ -449,6 +458,11 @@ def write_text(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
+def write_bytes(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+
 def compile_mrs(mihomo_bin: Path, behavior: str, src: Path, dst: Path) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run(
@@ -463,18 +477,64 @@ def compile_mrs(mihomo_bin: Path, behavior: str, src: Path, dst: Path) -> None:
     )
 
 
-def update_readme_counts(readme_path: Path, counts: dict[str, int]) -> None:
+def build_qr_codes(out_dir: Path) -> dict[str, dict[str, object]]:
+    raw_base = f"https://raw.githubusercontent.com/{TARGET_REPO}/{TARGET_BRANCH}"
+    links: dict[str, dict[str, object]] = {}
+    for name in ("standard", "lite"):
+        url = f"{raw_base}/configs/{name}.yaml"
+        payload = clash_install_url(url)
+        version, matrix = encode_qr(payload)
+        png = render_png(matrix, scale=6, border=4)
+        qr_path = out_dir / "configs" / "qr" / f"{name}.png"
+        write_bytes(qr_path, png)
+        links[name] = {
+            "url": url,
+            "payload": payload,
+            "qr_version": version,
+            "modules": len(matrix),
+            "sha256": digest(png),
+        }
+    write_text(
+        out_dir / "configs" / "qr" / "links.json",
+        json.dumps(links, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+    )
+    return links
+
+
+def update_readme_markers(
+    readme_path: Path, counts: dict[str, int], qr_links: dict[str, dict[str, object]]
+) -> None:
     if not readme_path.is_file():
         return
     text = readme_path.read_text(encoding="utf-8")
 
-    def repl(match: re.Match[str]) -> str:
+    def repl_count(match: re.Match[str]) -> str:
         key = match.group(1)
         if key not in counts:
             raise ValueError(f"unknown README counter marker: {key}")
         return f"<!--count:{key}-->{counts[key]:,}"
 
-    updated = re.sub(r"<!--count:([a-z0-9.]+)-->[0-9,]*", repl, text)
+    updated = re.sub(r"<!--count:([a-z0-9.]+)-->[0-9,]*", repl_count, text)
+
+    replacements = {
+        "standard-url": str(qr_links["standard"]["url"]),
+        "lite-url": str(qr_links["lite"]["url"]),
+        "standard-install": str(qr_links["standard"]["payload"]),
+        "lite-install": str(qr_links["lite"]["payload"]),
+    }
+
+    def repl_raw(match: re.Match[str]) -> str:
+        key = match.group(2)
+        if key not in replacements:
+            raise ValueError(f"unknown README raw marker: {key}")
+        return f"{match.group(1)}{replacements[key]}{match.group(3)}"
+
+    updated = re.sub(
+        r"(<!--raw:([a-z0-9._-]+)-->).*?(<!--/raw:\2-->)",
+        repl_raw,
+        updated,
+        flags=re.DOTALL,
+    )
     write_text(readme_path, updated)
 
 
@@ -578,6 +638,9 @@ def build(
         )
         write_text(out_dir / "configs" / filename, content)
 
+    # Generate clash:// QR codes for Standard & Lite
+    qr_links = build_qr_codes(out_dir)
+
     # Sync NOTICE
     notice_text = (
         f"Clash-ADBlock-Rules-AI | Synced from {UPSTREAM_REPO}@{upstream_rev}\n"
@@ -605,7 +668,7 @@ def build(
     }
 
     if update_readme:
-        update_readme_counts(out_dir / "README.md", counts)
+        update_readme_markers(out_dir / "README.md", counts, qr_links)
 
     outputs: dict[str, dict[str, object]] = {}
     for folder in ("rules", "configs"):
