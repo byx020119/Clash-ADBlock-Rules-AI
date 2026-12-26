@@ -1,6 +1,6 @@
 # Clash / mihomo Routes / V2 / standard (Remote MRS)
 # Synced from https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI/commit/4d55c2c0d02170058ac9d27da08373a3368dbc25
-# 使用前请将 proxy-providers.Airport.url 替换为你的机场 Clash 订阅链接
+# 导入后请将 proxy-providers.Airport.url 替换为你的机场 Clash 订阅链接
 # 请勿公开包含个人订阅 Token 或代理凭据的配置文件
 
 mode: rule
@@ -51,7 +51,8 @@ dns:
 proxy-providers:
   Airport:
     type: http
-    url: '把这里替换成你的机场Clash订阅链接'
+    # 将下方示例链接替换为你自己的机场 Clash 订阅链接
+    url: 'https://example.com/your-clash-subscription'
     interval: 86400
     health-check:
       enable: true

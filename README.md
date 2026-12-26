@@ -25,24 +25,24 @@
 
 **Standard 标准版**
 ```text
-<!--raw:standard-url-->configs/standard.yaml<!--/raw:standard-url-->
+<!--raw:standard-url-->https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml<!--/raw:standard-url-->
 ```
 
 **Lite 轻量版**
 ```text
-<!--raw:lite-url-->configs/lite.yaml<!--/raw:lite-url-->
+<!--raw:lite-url-->https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml<!--/raw:lite-url-->
 ```
 
 ### 一键导入协议链接（`clash://`）
 
 **Standard 标准版**
 ```text
-<!--raw:standard-install-->configs/standard.yaml<!--/raw:standard-install-->
+<!--raw:standard-install-->clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Fstandard.yaml<!--/raw:standard-install-->
 ```
 
 **Lite 轻量版**
 ```text
-<!--raw:lite-install-->configs/lite.yaml<!--/raw:lite-install-->
+<!--raw:lite-install-->clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Flite.yaml<!--/raw:lite-install-->
 ```
 
 ### 离线 / 零外链备用：独立内联版（Standalone）

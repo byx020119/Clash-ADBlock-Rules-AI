@@ -19,20 +19,32 @@
   },
   "outputs": {
     "configs/lite.yaml": {
-      "bytes": 5211,
-      "sha256": "0a41533c06a79af8e16c5fbd0aa42012c779c451c99dde1d054706e62596ca08"
+      "bytes": 5281,
+      "sha256": "c438820145096150c7155e95ff23006ee0708c2b86b1ad1e280732c788e8fda6"
+    },
+    "configs/qr/links.json": {
+      "bytes": 831,
+      "sha256": "d3f076fa383ccd6e0378d1d2174bcbd032a23a1822a778f120dc9186afe1fb6c"
+    },
+    "configs/qr/lite.png": {
+      "bytes": 1344,
+      "sha256": "3da040b03e0b7401fd1891a3fb1d338d41df1405d2c20f2611973d0e228d7c92"
+    },
+    "configs/qr/standard.png": {
+      "bytes": 1347,
+      "sha256": "5f473ec242c6667b9ea36140b197dcf9c83505cf968ec7c3eac6a5a6a8308cd4"
     },
     "configs/standalone-lite.yaml": {
-      "bytes": 122430,
-      "sha256": "c2fc2905ef83ca8b4f1b00ab0b68fff75ddc6744344989eafdf69d2201598e3d"
+      "bytes": 122500,
+      "sha256": "8c9750b056fd855d56f1c21d0f23c91672b57bb0469f1011c22fd349de71143a"
     },
     "configs/standalone-standard.yaml": {
-      "bytes": 1966454,
-      "sha256": "2f1e190d0b3fd5f901d9e28608cdaa916427f310270c83f600637f80d1f06d9e"
+      "bytes": 1966524,
+      "sha256": "da4a5e8cc0e73dcb5b3ea7f2305164ca57af323fcd21661c795ab9aa55b9a7e6"
     },
     "configs/standard.yaml": {
-      "bytes": 5485,
-      "sha256": "74ce897e8c4799666d733cd145efe0a945fc8d71b65018c0825b8459335cd8be"
+      "bytes": 5555,
+      "sha256": "c7e5b629f2d7555bfa6125f2c01e963aea61a816ad0d6a88d772e96a94059c36"
     },
     "rules/domain/ads-lite.mrs": {
       "bytes": 5711,
