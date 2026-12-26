@@ -527,7 +527,7 @@ def update_readme_markers(
         key = match.group(2)
         if key not in replacements:
             raise ValueError(f"unknown README raw marker: {key}")
-        return f"{match.group(1)}{replacements[key]}{match.group(3)}"
+        return f"{match.group(1)}\n```text\n{replacements[key]}\n```\n{match.group(3)}"
 
     updated = re.sub(
         r"(<!--raw:([a-z0-9._-]+)-->).*?(<!--/raw:\2-->)",
