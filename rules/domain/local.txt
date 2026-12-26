@@ -1,0 +1,4 @@
++.internal
++.lan
++.local
+localhost

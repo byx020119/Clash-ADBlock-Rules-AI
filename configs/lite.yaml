@@ -1,0 +1,198 @@
+# Clash / mihomo Routes / V2 / lite (Remote MRS)
+# Synced from https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI/commit/4d55c2c0d02170058ac9d27da08373a3368dbc25
+# 使用前请将 proxy-providers.Airport.url 替换为你的机场 Clash 订阅链接
+# 请勿公开包含个人订阅 Token 或代理凭据的配置文件
+
+mode: rule
+ipv6: false
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - '*.lan'
+    - '*.local'
+    - '*.internal'
+    - 'localhost.ptlogin2.qq.com'
+    - 'captive.apple.com'
+    - 'time.apple.com'
+    - 'time-ios.apple.com'
+    - 'time.*.com'
+    - 'ntp.*.com'
+    - '+.msftconnecttest.com'
+    - '+.msftncsi.com'
+    - 'dns.alidns.com'
+    - 'doh.pub'
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  respect-rules: true
+  nameserver:
+    - https://1.1.1.1/dns-query
+    - https://dns.google/dns-query
+  nameserver-policy:
+    'rule-set:local-domain':
+      - system
+    'rule-set:overseas':
+      - https://1.1.1.1/dns-query
+      - https://dns.google/dns-query
+    'rule-set:cn-direct':
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+
+proxy-providers:
+  Airport:
+    type: http
+    url: '把这里替换成你的机场Clash订阅链接'
+    interval: 86400
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 600
+
+proxies:
+  - name: Tailscale
+    type: tailscale
+    hostname: my-iphone
+    udp: true
+    accept-routes: true
+    # 仅偶尔访问内网时可取消下方注释，闲置 5 分钟自动断开省电（clash.md >= 1.0.23）
+    # idle-session-timeout: 300
+
+  # 如需给 Claude / Muse 叠加静态家宽落地（链式代理），取消注释并按实际参数填写：
+  # - name: 美国纯净家宽
+  #   type: socks5
+  #   server: 1.2.3.4
+  #   port: 1080
+  #   username: your_user
+  #   password: your_password
+  #   udp: true
+  #   dialer-proxy: 日常代理
+
+proxy-groups:
+  - name: 日常代理
+    type: select
+    use:
+      - Airport
+
+  - name: Claude专用
+    type: select
+    proxies:
+      - 日常代理
+      # - 美国纯净家宽
+    use:
+      - Airport
+
+  - name: Muse专用
+    type: select
+    proxies:
+      - Claude专用
+      - 日常代理
+    use:
+      - Airport
+
+  - name: Siri与推送
+    type: select
+    proxies:
+      - Claude专用
+      - 日常代理
+    use:
+      - Airport
+
+  - name: 广告拦截
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+
+rule-providers:
+  local-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/local.mrs
+    interval: 86400
+  local-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/ipcidr/local.mrs
+    interval: 86400
+  p0-claude:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/claude.list
+    interval: 86400
+  p0-muse:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/muse.list
+    interval: 86400
+  p0-siri3:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri3.list
+    interval: 86400
+  p0-telegram:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/telegram.list
+    interval: 86400
+  ads-lite:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/ads-lite.mrs
+    interval: 86400
+  overseas:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/overseas.mrs
+    interval: 86400
+  cn-direct:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/cn.mrs
+    interval: 86400
+
+rules:
+  # Tailscale 内网与 MagicDNS（fake-ip 模式下这两条即可自动解析）
+  - DOMAIN-SUFFIX,ts.net,Tailscale
+  - IP-CIDR,100.64.0.0/10,Tailscale,no-resolve
+
+  # 本地与私网直连
+  - RULE-SET,local-domain,DIRECT
+  - RULE-SET,local-ip,DIRECT,no-resolve
+
+  # P0 专项优先代理（支持分服务独立切节点）
+  - RULE-SET,p0-claude,Claude专用
+  - RULE-SET,p0-muse,Muse专用
+  - RULE-SET,p0-siri3,Siri与推送
+  - RULE-SET,p0-telegram,Siri与推送
+
+  # 广告拦截
+  - RULE-SET,ads-lite,广告拦截
+
+  # 海外例外（优先于国内白名单）
+  - RULE-SET,overseas,日常代理
+
+  # 双源核验国内业务直连（含精准根域、媒体 CDN 与苹果国内基础服务）
+  - RULE-SET,cn-direct,DIRECT
+
+  # 兜底
+  - GEOIP,CN,DIRECT
+  - MATCH,日常代理

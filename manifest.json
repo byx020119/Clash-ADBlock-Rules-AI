@@ -1,0 +1,155 @@
+{
+  "compiler": {
+    "mihomo": "v1.19.36"
+  },
+  "counts": {
+    "ads.lite": 636,
+    "ads.standard.domain": 60853,
+    "ads.standard.ip": 108,
+    "ads.standard.total": 60961,
+    "cn.total": 3763,
+    "local.total": 12,
+    "overseas.total": 42,
+    "p0.claude": 60,
+    "p0.muse": 33,
+    "p0.siri2": 21,
+    "p0.siri3": 32,
+    "p0.telegram": 10,
+    "p0.total": 135
+  },
+  "outputs": {
+    "configs/lite.yaml": {
+      "bytes": 5211,
+      "sha256": "0a41533c06a79af8e16c5fbd0aa42012c779c451c99dde1d054706e62596ca08"
+    },
+    "configs/standalone-lite.yaml": {
+      "bytes": 122430,
+      "sha256": "c2fc2905ef83ca8b4f1b00ab0b68fff75ddc6744344989eafdf69d2201598e3d"
+    },
+    "configs/standalone-standard.yaml": {
+      "bytes": 1966454,
+      "sha256": "2f1e190d0b3fd5f901d9e28608cdaa916427f310270c83f600637f80d1f06d9e"
+    },
+    "configs/standard.yaml": {
+      "bytes": 5485,
+      "sha256": "74ce897e8c4799666d733cd145efe0a945fc8d71b65018c0825b8459335cd8be"
+    },
+    "rules/domain/ads-lite.mrs": {
+      "bytes": 5711,
+      "sha256": "f65752e2dbb9d119132a233abf395111ee8bce736c0bacf81ee3f6d189f635a0"
+    },
+    "rules/domain/ads-lite.txt": {
+      "bytes": 13192,
+      "sha256": "f5e7e063be409b246eb6d7efee7fa8fd7d09e4d473e5d0ee0e069a5569cf847a"
+    },
+    "rules/domain/ads-standard.mrs": {
+      "bytes": 552481,
+      "sha256": "bd2f0aa9a96a21d820c41a51e226d5cc0b1f7f434836aa0db202336eaf665317"
+    },
+    "rules/domain/ads-standard.txt": {
+      "bytes": 1251944,
+      "sha256": "6f3c6b5751e3c9c357ecee091113ecb840af67f5354a4753588f15099e41660f"
+    },
+    "rules/domain/cn.mrs": {
+      "bytes": 24203,
+      "sha256": "e03f48e99d51b9271e43f6d7a1ad3c1d36383c3c4400b7cdfb0b3ea66f7abb03"
+    },
+    "rules/domain/cn.txt": {
+      "bytes": 54382,
+      "sha256": "bb385697dd8ec2dda8445dde75e4574a2edf3c62665bacea3060d212c8218016"
+    },
+    "rules/domain/local.mrs": {
+      "bytes": 82,
+      "sha256": "73d1b18206b0690dfe597365e5fcb745ac6f8eec8b7104a843f5dde196e4a0ca"
+    },
+    "rules/domain/local.txt": {
+      "bytes": 35,
+      "sha256": "d1e1bd9dbb07bb18eaaffea57d9a31db2e17806ce1c3c07b1a57d6a4224b07de"
+    },
+    "rules/domain/overseas.mrs": {
+      "bytes": 470,
+      "sha256": "aa75570b734e89560c9bb093c7c17fa3ba1223d8a030ca3431fe3e0ad759c961"
+    },
+    "rules/domain/overseas.txt": {
+      "bytes": 683,
+      "sha256": "7f346a9b5e95a0d4575d8809b52e3bdf8d3e3e2b50940344b7e753dbc724c860"
+    },
+    "rules/ipcidr/ads-standard-ip.mrs": {
+      "bytes": 387,
+      "sha256": "81572a793465965c920e66b9e38b033341e119c00d323d80698dd50c3cb2f27b"
+    },
+    "rules/ipcidr/ads-standard-ip.txt": {
+      "bytes": 1887,
+      "sha256": "59eb88c5cb8290431b1d6589f3e6fb2ca41700684f6678b079e355963ab1e2cb"
+    },
+    "rules/ipcidr/local.mrs": {
+      "bytes": 110,
+      "sha256": "4ec1e01fb9a2c052f653baf6d10b36e3fa153670c1e34ea6f3509f62ba5c53d5"
+    },
+    "rules/ipcidr/local.txt": {
+      "bytes": 94,
+      "sha256": "02b12c6a79f986365a8cbc888e5cb7f547928502ad837e5de5a4e9b6d15a6cfc"
+    },
+    "rules/p0/all.list": {
+      "bytes": 4067,
+      "sha256": "435b90eb380be3e0aab7cb9a706af0a17508c2f4281f71ccb632d34dbf6fbc21"
+    },
+    "rules/p0/claude.list": {
+      "bytes": 1761,
+      "sha256": "bb004770ae4108fbedadbf63612276a4ca51c1298063eb043864287982a87ba9"
+    },
+    "rules/p0/muse.list": {
+      "bytes": 936,
+      "sha256": "4f869550cd875b02080c777775e16b97b89818f5520e2411dd6825cb6a3c1977"
+    },
+    "rules/p0/siri2.list": {
+      "bytes": 682,
+      "sha256": "c4ad495caa3ebe86a3527f372aa04ec4f7ced0685224b21d90af092f5c526696"
+    },
+    "rules/p0/siri3.list": {
+      "bytes": 1019,
+      "sha256": "df3c8b6a723289f61e717c763319c5cfa644ddea6ab4390eaf8a3b020af7a066"
+    },
+    "rules/p0/telegram.list": {
+      "bytes": 351,
+      "sha256": "be7ca9bbb6079b0873d4e59b6827ca6f5d73ab80ade358381689a6bbf1f5adee"
+    }
+  },
+  "upstream": {
+    "branch": "main",
+    "inputs": {
+      "anti": {
+        "path": "anti-ad-surge.txt",
+        "repo": "privacy-protection-tools/anti-AD",
+        "revision": "87ecaab199af369ead068829dae9f2e950e86365",
+        "sha256": "49dc503e3aad7570e71a3d5d530f0d4a50024d40c64d6b8add98ef805abd1328"
+      },
+      "awa": {
+        "path": "Filters/AWAvenue-Ads-Rule-Surge-RULE-SET-Only.Ads.list",
+        "repo": "TG-Twilight/AWAvenue-Ads-Rule",
+        "revision": "b70d71b65b83e0c152641bb6bb4dcf5375e286b7",
+        "sha256": "714b173245738e0451b956654bea7d95e1d06c90bcc58c8233de3e19f94603b0"
+      },
+      "felix": {
+        "path": "accelerated-domains.china.conf",
+        "repo": "felixonmars/dnsmasq-china-list",
+        "revision": "cec9ce1eb38bc8feced1282cf494a82e4e8b1e5f",
+        "sha256": "480cb73504d5de7fd02d697e7b861a2de1e566f098666d1b23f40e88fa9dc300"
+      },
+      "johnshall": {
+        "path": "sr_ad_only.conf",
+        "repo": "Johnshall/Shadowrocket-ADBlock-Rules-Forever",
+        "revision": "78acf970e8eb8aaa100477701660b3285f93f278",
+        "sha256": "e2e938b33803b67e03a32333afc91acf8d88282d3b1ecdbb6741704e8ec963e0"
+      },
+      "v2fly": {
+        "path": "data/",
+        "repo": "v2fly/domain-list-community",
+        "revision": "2c22408bf551d648cad456c14499ca7a508e8952",
+        "sha256": "0c0ce927883005d03832c54edba7fdf1d4376b3fcf0578d69d4891bd200dceaf"
+      }
+    },
+    "repo": "byx020119/Shadowrocket-ADBlock-Rules-AI",
+    "revision": "4d55c2c0d02170058ac9d27da08373a3368dbc25"
+  }
+}

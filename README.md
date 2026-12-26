@@ -18,8 +18,8 @@
 | **三代 Siri（含二代）** | Apple Intelligence、PCC 与新版 Siri AI 接入点 | <!--count:p0.siri3-->32 | `rules/p0/siri3.list` |
 | **Telegram 推送** | Apple APNs 域名与网段 | <!--count:p0.telegram-->10 | `rules/p0/telegram.list` |
 | **专项去重合集（P0）** | 以上全部专项（另单独保留 `siri2.list` 共 <!--count:p0.siri2-->21 条） | <!--count:p0.total-->135 | `rules/p0/all.list` |
-| **国内业务直连** | `felixonmars` + `v2fly` 双源核验、精准根域与苹果基础直连 | <!--count:cn.total-->3,755 | `rules/domain/cn.mrs` |
-| **海外例外** | `wetv.qq.com`、`tiktok.com`、`vibes.ai`、`google.cn` 等 | <!--count:overseas.total-->43 | `rules/domain/overseas.mrs` |
+| **国内业务直连** | `felixonmars` + `v2fly` 双源核验、精准根域与苹果基础直连 | <!--count:cn.total-->3,763 | `rules/domain/cn.mrs` |
+| **海外例外** | `wetv.qq.com`、`tiktok.com`、`vibes.ai`、`google.cn` 等 | <!--count:overseas.total-->42 | `rules/domain/overseas.mrs` |
 | **广告拦截（Lite）** | 仅拦截经 AWAvenue + anti-AD 交叉复核的精确广告主机 | <!--count:ads.lite-->636 | `rules/domain/ads-lite.mrs` |
 | **广告拦截（Standard）** | 精确主机 + 广告后缀（<!--count:ads.standard.domain-->60,853）+ IPv4 拦截（<!--count:ads.standard.ip-->108） | <!--count:ads.standard.total-->60,961 | `rules/domain/ads-standard.mrs` + `rules/ipcidr/ads-standard-ip.mrs` |
 | **本地与私网直连** | `localhost`、`.lan`/`.local` 与私网网段 | <!--count:local.total-->12 | `rules/domain/local.mrs` + `rules/ipcidr/local.mrs` |
