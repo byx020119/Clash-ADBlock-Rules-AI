@@ -2,32 +2,37 @@
   <img src="./assets/banner.png" width="100%" alt="Clash-ADBlock-Rules-AI 分流示例：Claude 经中转使用家宽出口，Muse 走美国节点，日常流量走香港节点" />
 </p>
 
+<div align="center">
+
 # Clash-ADBlock-Rules-AI
 
-**让不同应用走不同出口。** 例如，Claude 用节点 A，Muse 用节点 B，Siri 和推送跟随日常代理。每个专项都能单独选节点，mihomo 发起的专项 DNS 查询也跟随对应策略组。
+**按应用选择出口，专项 DNS 跟随对应策略组**
 
-[扫码导入](#扫码导入推荐远程-mrs-热更新版) · [五个专项](#五个专项怎么选节点) · [规则集直链](#规则集清单支持单独引用) · [架构与上游](#架构与上游) · [构建记录](https://github.com/byx020119/Clash-ADBlock-Rules-AI/actions/workflows/sync-clash.yml)
+[扫码导入](#扫码导入推荐远程-mrs-热更新版) · [选择节点](#五个专项怎么选节点) · [单独订阅规则](#规则集清单支持单独引用) · [分流与 DNS](#分流顺序与-dns-设计) · [架构与上游](#架构与上游) · [致谢](#致谢)
 
-适用于支持本文配置的 mihomo 客户端。项目独立维护专项、DNS、国内分流和广告过滤，每日从第三方数据源直接构建。Standard 和 Lite 共用 **<!--count:p0.total-->135 条专项规则**和 **<!--count:cn.total-->3,763 条国内直连规则**，仅广告范围不同。
+</div>
 
----
+适用于支持本配置的 **mihomo** 客户端。Claude、Meta Muse、Siri 2、Siri 3 和 Telegram 推送可独立选节点，也可跟随日常代理。五个专项优先于广告过滤和国内直连。
 
 ## 扫码导入（推荐远程 MRS 热更新版）
 
-首次使用建议选择 **Standard**。用 iPhone 相机扫码，或在 **Clash（`clash.md`）→ 配置 → 右上角 ＋ → 扫二维码** 中扫描下方二维码，弹窗确认添加即可（二维码内置 `clash://install-config?rules=original&url=...`）。
+两个版本共用 **<!--count:p0.total-->135 条专项规则** 和 **<!--count:cn.total-->3,763 条国内直连规则**，只在广告过滤范围上有区别。
 
-| **Standard 标准版（推荐）** | **Lite 轻量版** |
+| Standard 标准版 · 推荐 | Lite 轻量版 |
 | :---: | :---: |
-| <img src="configs/qr/standard.png" width="220" alt="Standard 扫码导入二维码"> | <img src="configs/qr/lite.png" width="220" alt="Lite 扫码导入二维码"> |
-| [`configs/standard.yaml`](configs/standard.yaml) | [`configs/lite.yaml`](configs/lite.yaml) |
-| **<!--count:ads.standard.total-->61,346 条** · 精确主机、后缀和 IPv4 | **<!--count:ads.lite-->644 条** · 仅双源确认的精确主机 |
+| <img src="configs/qr/standard.png" width="210" alt="Standard 扫码导入二维码"> | <img src="configs/qr/lite.png" width="210" alt="Lite 扫码导入二维码"> |
+| **<!--count:ads.standard.total-->61,346 条广告规则**<br>精确主机、域名后缀和 IPv4 | **<!--count:ads.lite-->644 条广告规则**<br>仅双源确认的精确主机 |
+| [配置直链](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml) · [查看 YAML](configs/standard.yaml) | [配置直链](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml) · [查看 YAML](configs/lite.yaml) |
 
-> **导入后请填写订阅地址**。配置不含机场节点，请到这份配置的 **代理集合（`proxy-providers` → `Airport`）** 中，将占位地址 `https://example.com/your-clash-subscription` 替换为你自己的机场 Clash 订阅链接并保存。机场订阅默认直连下载，请使用本地网络能直接访问的 HTTPS 地址。若订阅只能通过代理访问，需为 `Airport.proxy` 指定独立可用的引导节点，避免依赖该订阅自身。
+用 iPhone 相机扫码，或在 **Clash（clash.md）→ 配置 → ＋ → 扫二维码** 中导入。同一台手机上可长按「配置直链」，复制链接后粘贴到「添加配置」。
+
+> [!IMPORTANT]
+> **配置不含代理节点。** 导入后打开 **代理集合 → Airport**，将 `https://example.com/your-clash-subscription` 换成自己的 Clash 订阅地址并保存。请勿公开包含订阅令牌、账号或密码的配置。
 
 <details>
-<summary>同一台手机复制订阅链接，或下载离线独立内联版（Standalone）</summary>
+<summary><strong>其他导入方式</strong> · 复制完整链接、使用 clash:// 或下载独立内联版</summary>
 
-### 远程 MRS 版原始直链（可在「添加配置」中直接粘贴）
+### 远程 MRS 配置直链
 
 **Standard 标准版**
 <!--raw:standard-url-->
@@ -43,7 +48,7 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 ```
 <!--/raw:lite-url-->
 
-### 一键导入协议链接（`clash://`）
+### 二维码中的一键导入链接（`clash://`）
 
 **Standard 标准版**
 <!--raw:standard-install-->
@@ -63,7 +68,6 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
 
 如果所处网络不方便直接拉取 GitHub 规则集，或希望将全部规则打包在单文件中离线使用，可选用独立内联版。此版本内置全部规则集，首次使用仍需准备机场订阅、GeoIP 和 ASN 数据。
 
-
 - **Standalone Standard**：[`configs/standalone-standard.yaml`](configs/standalone-standard.yaml)
 - **Standalone Lite**：[`configs/standalone-lite.yaml`](configs/standalone-lite.yaml)
 
@@ -73,7 +77,9 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
 
 ## 五个专项怎么选节点
 
-导入后打开 **代理**，先设置 `日常代理`，再点开要调整的专项。每组都能直接选择机场节点，也能使用下表中的默认设置。切换节点后请重连并清理 DNS 和 Fake-IP 缓存。
+打开 **代理**，先选好 `日常代理`，再按需调整下表中的策略组。回到首页，选择 **规则** 模式并连接。
+
+例如，想让 Claude 走家宽、Muse 走美国、日常流量走香港，可以把 `日常代理` 设为香港节点，`Claude专用` 设为家宽节点，再把 `Muse专用` 从默认的跟随 Claude 改为美国节点。
 
 | 策略组 | 默认跟随 | 可在连接日志中检查的域名 |
 | --- | --- | --- |
@@ -83,56 +89,105 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
 | `Siri 3 扩展` | Siri 2 基础 | `seed.siri.apple.com` |
 | `Telegram 推送` | 日常代理 | `courier.push.apple.com` |
 
-- **Siri 共用一个出口**。为 `Siri 2 基础` 选择节点，保留 `Siri 3 扩展` 的默认跟随即可。要让三代新增请求单独走另一个节点，只需调整扩展组。两代共用的服务仍走基础组，域名规则无法区分使用同一地址的设备代际。
-- **Telegram 推送**。此组匹配 Apple 推送服务（APNs）。其他 App 的苹果推送也可能受影响，Telegram 聊天和媒体流量仍按常规规则分流。
+**Siri** 的共用请求走基础组。只用一个出口时，调整基础组即可。扩展组只处理三代新增的请求，无法按设备代际拆分共用域名。
 
-## 规则集清单（支持单独引用）
+**Telegram 推送** 匹配 Apple 推送服务（APNs），也可能影响其他 App 的苹果推送。聊天与媒体仍按常规规则分流。
 
-已有自用配置时，可复制下表文件的 **Raw** 直链，通过 `rule-providers` 按需订阅。手动配置三代 Siri 时请同时引用基础和扩展两份规则，并将扩展排在基础之前。
-
-| 规则集 | 用途 | 规则数 | Behavior / Format | 产物路径 |
-| :--- | :--- | ---: | :--- | :--- |
-| **Claude / Claude Code** | Anthropic、登录认证、KYC、API 与开发工具 | <!--count:p0.claude-->60 | `classical` / `text` | [`rules/p0/claude.list`](rules/p0/claude.list) |
-| **Meta Muse** | Muse、Meta AI、账号与相关后端 | <!--count:p0.muse-->33 | `classical` / `text` | [`rules/p0/muse.list`](rules/p0/muse.list) |
-| **Siri 2 基础** | 两代共用的 Siri、Apple Intelligence 与 PCC 接入点 | <!--count:p0.siri2-->21 | `classical` / `text` | [`rules/p0/siri2.list`](rules/p0/siri2.list) |
-| **Siri 3 扩展** | 三代新增的 Siri AI 接入点 | <!--count:p0.siri3.extra-->11 | `classical` / `text` | [`rules/p0/siri3-extra.list`](rules/p0/siri3-extra.list) |
-| **Telegram 推送** | Apple APNs 域名与网段 | <!--count:p0.telegram-->10 | `classical` / `text` | [`rules/p0/telegram.list`](rules/p0/telegram.list) |
-| **专项去重合集（P0）** | 五项合并去重，适用于只需一个出口的配置 | <!--count:p0.total-->135 | `classical` / `text` | [`rules/p0/all.list`](rules/p0/all.list) |
-| **国内业务直连** | `felixonmars` + `v2fly` 双源核验、精准根域与苹果基础直连 | <!--count:cn.total-->3,763 | `domain` / `mrs` | [`rules/domain/cn.mrs`](rules/domain/cn.mrs) · [`cn.txt`](rules/domain/cn.txt) |
-| **海外例外** | `wetv.qq.com`、`tiktok.com`、`vibes.ai`、`google.cn` 等 | <!--count:overseas.total-->42 | `domain` / `mrs` | [`rules/domain/overseas.mrs`](rules/domain/overseas.mrs) · [`overseas.txt`](rules/domain/overseas.txt) |
-| **广告拦截（Lite）** | 仅拦截经 AWAvenue + anti-AD 交叉复核的精确广告主机 | <!--count:ads.lite-->644 | `domain` / `mrs` | [`rules/domain/ads-lite.mrs`](rules/domain/ads-lite.mrs) · [`ads-lite.txt`](rules/domain/ads-lite.txt) |
-| **广告拦截（Standard）** | 精确主机 + 广告后缀（<!--count:ads.standard.domain-->61,238）+ IPv4 拦截（<!--count:ads.standard.ip-->108） | <!--count:ads.standard.total-->61,346 | `domain` + `ipcidr` / `mrs` | [`ads-standard.mrs`](rules/domain/ads-standard.mrs) · [`ads-standard-ip.mrs`](rules/ipcidr/ads-standard-ip.mrs) |
-| **本地与私网直连** | `localhost`、`.lan`/`.local` 与私网网段 | <!--count:local.total-->12 | `domain` + `ipcidr` / `mrs` | [`local.mrs`](rules/domain/local.mrs) · [`local.mrs (ip)`](rules/ipcidr/local.mrs) |
-
----
+> [!TIP]
+> 初次导入或切换出口后，在 **更多 → DNS → DNS 查询** 清空 DNS 和 Fake-IP 缓存，再重新连接。打开应用后，对照上表在连接日志里核实策略组和实际节点。
 
 ## 快速上手（以 `clash.md` 为例）
 
-1. **扫码或粘贴链接导入配置**
-   直接扫描上方 **Standard** 或 **Lite** 二维码导入配置；若已有机场订阅，也可导入后在配置页点「存成规则方案」套用到原有订阅。
-2. **填入你的机场订阅链接**
-   点开刚导入配置的详情页，进入 **代理集合（`Airport`）**，将占位地址 `https://example.com/your-clash-subscription` 替换为你自己的机场 Clash 订阅地址并保存（若机场限制客户端 UA，可在节点来源中将下载身份切换为 `FlClash` 或 `Clash Verge`）。
-   > **安全提醒**：请勿将包含个人订阅 Token、静态家宽账号或密码的配置文件上传到公开仓库。
-3. **（可选）叠加静态家宽落地与 Tailscale 登录**
-   - **静态家宽链式代理**：如需给 Claude / Muse 使用静态住宅 IP，编辑源码取消 `proxies` 中 `美国纯净家宽` 与 `Claude专用` 中的对应注释并按实际参数填写即可。
-   - **Tailscale 方式一：Auth Key 密钥登录（推荐，全版本通用）**
-     配置中的 `Tailscale` 节点默认直连；若所在网络直连控制服务器或 DERP 中继受阻，可在源码中取消 **`# dialer-proxy: 日常代理`** 注释借主力代理握手。前往 Tailscale 网页后台 **Settings → Keys** 生成一条 Auth Key（`tskey-auth-...`，建议不勾选 Ephemeral 临时设备），回到 Clash 打开当前配置的 **ⓘ → 节点 → `Tailscale`** 填入 **「登录密钥」**（或在底部的 **「编辑源码」** 中取消 `auth-key` 行注释填入）。保存并重连 Clash 后，主动访问一次 Tailnet 里的 `100.x` 内网地址唤醒注册（首次约 10–15 秒，超时刷新重试即可）。
-   - **Tailscale 方式二：网页免密钥登录（`clash.md >= 1.0.22`）**
-     配置已内置 **`Tailnet`** 策略组。连上 Clash 后进入 **代理** 页面展开 `Tailnet`，给 `Tailscale` 测一次延迟并停留等待约 10–30 秒，节点旁（或节点详情页 **ⓘ**）出现 **「登录」** 按钮后点击跳浏览器授权即可。1.0.21 及更早版本可将 `log-level` 改为 `info`，访问一次 `100.x` 地址后在日志中找到 `https://login.tailscale.com/a/...` 链接并在浏览器打开授权。
-   - **使用提示**：未配置 `exit-node` 时，`Tailscale` 节点公网测速显示失败或超时属正常现象，直接访问 `100.x` 或 `*.ts.net` 内网设备即可；若仅偶尔访问内网，可取消 `idle-session-timeout: 300` 注释以在闲置 5 分钟后自动休眠省电（`clash.md >= 1.0.23`）。
-4. **选定策略组出口并开启防泄漏设置**
-   - 进入 **代理** 页面，按[五个专项怎么选节点](#五个专项怎么选节点)为各组选择出口。
-   - 回到 **首页** 确认模式为「规则」并开启连接（iOS / macOS 上 `clash.md` 通过 Apple Packet Tunnel 原生接管全机流量，无需另行配置 `tun:`）。
-   - 建议在 **更多 → 客户端设置** 中开启 **「不让网页查到真实 IP」**（拦截 STUN 防止 WebRTC 泄漏真实公网 IP；网页音视频通话异常时可临时关闭），若使用不支持 UDP 的节点可将 **「UDP 兜底」** 设为 **「拒绝 QUIC」**。
-   - 首次切换配置后，到 **更多 → DNS → DNS 查询** 依次点击「清空 DNS 缓存」与「清空 Fake-IP 缓存」。连接后查看日志，确认 `api.anthropic.com` 命中 `Claude专用`、`auth.meta.com` 命中 `Muse专用`，并检查两组实际选中的节点。
+以下均为可选设置。
+
+<details>
+<summary><strong>已有订阅或节点下载失败</strong> · 规则方案、订阅地址与下载身份</summary>
+
+- 已有机场订阅时，可在配置页点「存成规则方案」，再套用到原有订阅。
+- `proxy-providers.Airport.url` 默认直连下载。优先填写本地网络能访问的 HTTPS 地址。若订阅只能通过代理访问，请为 `Airport.proxy` 指定独立的引导节点，避免依赖该订阅自身。
+- 若机场限制客户端 UA，可在节点来源中将下载身份切换为 `FlClash` 或 `Clash Verge`。
+
+</details>
+
+<details>
+<summary><strong>静态家宽链式代理</strong> · 让 Claude 或 Muse 使用住宅 IP</summary>
+
+1. 在本地配置的 `proxies` 中取消 `美国纯净家宽` 示例的注释，填入实际参数。示例使用 `日常代理` 作为中转。
+2. 在 `Claude专用` 的节点列表中取消 `美国纯净家宽` 的注释，保存后选中该节点。
+3. 若 Muse 也要使用同一出口，保留 `Muse专用` 跟随 `Claude专用` 即可。想单独设置时，将该家宽节点加入 `Muse专用` 的节点列表后自行选择。
+
+</details>
+
+<details>
+<summary><strong>Tailscale</strong> · 密钥登录、网页登录与连接排查</summary>
+
+**Auth Key 登录（全版本通用）**
+
+1. 在 Tailscale 后台 **Settings → Keys** 生成 Auth Key（`tskey-auth-...`）。建议取消勾选 Ephemeral，避免注册成临时设备。
+2. 在 Clash 打开当前配置的 **ⓘ → 节点 → Tailscale → 登录密钥**，或在「编辑源码」中取消 `auth-key` 行的注释并填入密钥。
+3. 保存并重连，访问一次 Tailnet 里的 `100.x` 地址唤醒注册。首次约需 10–15 秒，超时可刷新重试。
+
+**网页登录（`clash.md` 1.0.22 及以上）**
+
+连接后打开 **代理 → Tailnet**，给 `Tailscale` 测一次延迟，等待约 10–30 秒。点击节点旁或详情页中的「登录」，在浏览器完成授权。1.0.21 及更早版本可将 `log-level` 改为 `info`，访问一次 `100.x` 地址后，打开日志中的 `https://login.tailscale.com/a/...` 链接。
+
+**连接排查**
+
+- 默认直连。若无法连接控制服务器或 DERP 中继，可取消 `# dialer-proxy: 日常代理` 的注释，通过日常代理建立连接。
+- 未设置 `exit-node` 时，公网测速可能超时。请直接访问 `100.x` 或 `*.ts.net` 内网设备验证。
+- 偶尔使用时，可启用 `idle-session-timeout: 300`，让连接闲置 5 分钟后休眠（`clash.md` 1.0.23 及以上）。
+
+</details>
+
+<details>
+<summary><strong>客户端设置</strong> · WebRTC、UDP 与 QUIC</summary>
+
+iOS 和 macOS 上的 `clash.md` 通过 Apple Packet Tunnel 接管流量，无需额外配置 `tun:`。以下选项位于 **更多 → 客户端设置**。
+
+- **不让网页查到真实 IP** 会拦截 STUN，减少 WebRTC 泄漏风险。若网页通话异常，可临时关闭。
+- 若节点不支持 UDP，可将 **UDP 兜底** 设为 **拒绝 QUIC**。
+
+</details>
+
+---
+
+## 规则集清单（支持单独引用）
+
+已有配置时，可长按下表中的 **Raw** 复制直链，填入 `rule-providers` 的 `url`。点击规则名称可查看仓库中的文件。
+
+### 专项规则
+
+统一使用 `behavior: classical` 和 `format: text`。配置三代 Siri 时请同时引用基础和扩展两份规则，并将扩展排在基础之前。
+
+| 规则集 | 范围 | 条数 | 直链 |
+| :--- | :--- | ---: | :---: |
+| [Claude / Claude Code](rules/p0/claude.list) | 登录、验证、API 与开发工具 | <!--count:p0.claude-->60 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/claude.list) |
+| [Meta Muse](rules/p0/muse.list) | Muse、Meta AI、账号与相关后端 | <!--count:p0.muse-->33 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/muse.list) |
+| [Siri 2 基础](rules/p0/siri2.list) | 两代共用的 Siri、Apple Intelligence 与 PCC | <!--count:p0.siri2-->21 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri2.list) |
+| [Siri 3 扩展](rules/p0/siri3-extra.list) | 三代新增的 Siri AI 接入点 | <!--count:p0.siri3.extra-->11 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri3-extra.list) |
+| [Telegram 推送](rules/p0/telegram.list) | Apple APNs 域名与网段 | <!--count:p0.telegram-->10 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/telegram.list) |
+| [五项合集](rules/p0/all.list) | 合并去重，适合共用一个出口 | <!--count:p0.total-->135 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/all.list) |
+
+### 国内直连、海外例外与广告过滤
+
+统一使用 `format: mrs`。域名与 IP 网段需分别配置，Standard 的广告过滤需要同时引用域名和 IPv4 两份文件。
+
+| 规则集 | Behavior | 条数 | 直链 |
+| :--- | :--- | ---: | :---: |
+| [国内业务直连](rules/domain/cn.mrs) · [文本](rules/domain/cn.txt) | `domain` | <!--count:cn.total-->3,763 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/cn.mrs) |
+| [海外例外](rules/domain/overseas.mrs) · [文本](rules/domain/overseas.txt) | `domain` | <!--count:overseas.total-->42 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/overseas.mrs) |
+| [Lite 广告](rules/domain/ads-lite.mrs) · [文本](rules/domain/ads-lite.txt) | `domain` | <!--count:ads.lite-->644 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/ads-lite.mrs) |
+| [Standard 广告域名](rules/domain/ads-standard.mrs) | `domain` | <!--count:ads.standard.domain-->61,238 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/ads-standard.mrs) |
+| [Standard 广告 IPv4](rules/ipcidr/ads-standard-ip.mrs) | `ipcidr` | <!--count:ads.standard.ip-->108 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/ipcidr/ads-standard-ip.mrs) |
+| [本地域名](rules/domain/local.mrs) 与 [私网网段](rules/ipcidr/local.mrs) | `domain` / `ipcidr` | <!--count:local.total-->12 | [域名 Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/local.mrs) · [网段 Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/ipcidr/local.mrs) |
+
+Standard 共 **<!--count:ads.standard.total-->61,346 条广告规则**。海外例外（如 `wetv.qq.com` 和 `google.cn`）应排在国内直连之前。
 
 ---
 
 ## 分流顺序与 DNS 设计
 
-```text
-五个专项 → Tailnet → 本地与私网 → 广告 → 海外例外 → 国内白名单 → GEOIP,CN → 日常代理
-```
+**五个专项** → Tailnet → 本地与私网 → 广告 → 海外例外 → 国内白名单 → `GEOIP,CN` → **日常代理**
 
 - **专项优先**。每组使用自己的策略访问 Cloudflare 和 Google DoH。构建时从三代完整列表中减去二代基础规则，自动生成扩展列表。业务和 DNS 都先匹配扩展再匹配基础，例如 `apple-relay.akamaized.net` 优先命中扩展组，避免基础组的 `apple-relay` 关键词抢先匹配。
 - **常规分流**。国内白名单直连并使用阿里和腾讯 DoH。海外例外和未分类域名使用日常代理查询 Cloudflare 和 Google DoH，未分类目标命中 GEOIP CN 时业务直连。局域网域名和 Tailscale 分别保留系统解析与 MagicDNS。
@@ -155,16 +210,19 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
 
 ## 更新方式
 
-[GitHub Actions](.github/workflows/sync-clash.yml) 计划每天北京时间 10:47 运行，支持手动触发。修改策略、脚本或测试后也会构建。实际时间取决于 GitHub 排队情况。
+本项目通过 [GitHub Actions](.github/workflows/sync-clash.yml) **每日自动更新**。可在[构建记录](https://github.com/byx020119/Clash-ADBlock-Rules-AI/actions/workflows/sync-clash.yml)查看结果。
 
 每次构建都从当前来源重新筛选，自动反映上游的新增与撤回。获取失败、异常增删、专项冲突、离线复现或内核测试失败时，工作流会停止发布。只有文件发生变化时才在 `main` 追加普通提交。
 
-- **远程版**内置发布时的完整专项快照，远程列表按 24 小时间隔检查新增规则。即使首次下载失败或返回空文件，内置专项仍生效。国内直连、广告等 MRS 随远程规则集更新，首次使用需要成功加载规则集。
+- **远程版**内置发布时的完整专项快照，远程列表每日检查新增规则。即使首次下载失败或返回空文件，内置专项仍生效。国内直连、广告等 MRS 随远程规则集更新，首次使用需要成功加载规则集。
 - **上游删除或调整已内置的专项时，请刷新整份 YAML**，仅更新远程列表会保留旧快照。独立内联版的所有规则都随整份 YAML 刷新。
 
 ---
 
 ## 维护与复现
+
+<details>
+<summary><strong>维护专项、锁定上游版本与离线重建</strong></summary>
 
 调整专项时编辑 [policy/services/](policy/services/) 和 [policy/services.toml](policy/services.toml)，不要直接编辑 `rules/` 和 `configs/`。新服务需分配独立的匹配顺序、默认跟随关系和测试样本，复核与已有登录域、共享 CDN 和广告域的重叠。日常更新不会改写人工策略。
 
@@ -185,6 +243,27 @@ python3 -B -m unittest discover -s tests -v
 
 锁定重建要求相同的策略、内核版本和输入哈希。若上游清理了历史提交，需保留对应的 `.cache/` 原始快照。首次运行内核配置检查还需要 GeoIP 和 ASN 数据。
 
+</details>
+
 ## 许可
 
 自有构建代码和文档采用 [MITNC-1.1](LICENSE)（[MIT + No Capture](https://github.com/the-shop/mitnc/tree/v1.1)，源码可用许可）。此前的 MIT 授权保持有效。第三方材料和含广告数据的配置分别适用 [NOTICE](NOTICE) 与 [licenses/](licenses/) 所列条款。
+
+---
+
+## 致谢
+
+感谢所有维护规则、分享测试结果和排查经验的开源贡献者。
+
+本项目使用 [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo) 编译 MRS 规则集并验证配置，每日构建从以下仓库获取数据。
+
+- **国内分流与海外例外** · [felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list)、[v2fly/domain-list-community](https://github.com/v2fly/domain-list-community)
+- **广告过滤** · [TG-Twilight/AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)、[privacy-protection-tools/anti-AD](https://github.com/privacy-protection-tools/anti-AD)、[Johnshall/Shadowrocket-ADBlock-Rules-Forever](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever)（仅 Standard 使用 Johnshall 的广告数据）
+
+五个专项由本仓库独立维护。以下项目为早期专项整理、后续复核和规则对比提供了参考。
+
+- **Meta Muse** · [juner922/muse-loon-rules](https://github.com/juner922/muse-loon-rules)、[mahdi-salmanzade/meta-muse-teardown](https://github.com/mahdi-salmanzade/meta-muse-teardown)、[VPSDance/ai-proxy-rules](https://github.com/VPSDance/ai-proxy-rules)
+- **Siri / Apple Intelligence** · [BrownieCoder/SiriAI-RouteKit](https://github.com/BrownieCoder/SiriAI-RouteKit)、[ma-wenqian/ai-proxy-rules](https://github.com/ma-wenqian/ai-proxy-rules)、[iab0x00/ProxyRules](https://github.com/iab0x00/ProxyRules)、[LingJingMaster/Shadowrocket-Rules](https://github.com/LingJingMaster/Shadowrocket-Rules)、[Accademia/Additional_Rule_For_Clash](https://github.com/Accademia/Additional_Rule_For_Clash)、[blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)、[Hawaiine/mihomo-rules](https://github.com/Hawaiine/mihomo-rules)
+- **规则对比与筛选思路** · [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)、[Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules)、[AdAway/adaway.github.io](https://github.com/AdAway/adaway.github.io)、[SukkaW/Surge](https://github.com/SukkaW/Surge)
+
+Claude、Telegram 推送等专项的官方文档与社区资料见 [SOURCES.md](SOURCES.md#人工专项与边界)。上游版本、文件哈希与第三方许可见 [manifest.json](manifest.json) 和 [NOTICE](NOTICE)。
