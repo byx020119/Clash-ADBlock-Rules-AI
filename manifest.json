@@ -14,13 +14,14 @@
     "p0.muse": 33,
     "p0.siri2": 21,
     "p0.siri3": 32,
+    "p0.siri3.extra": 11,
     "p0.telegram": 10,
     "p0.total": 135
   },
   "outputs": {
     "configs/lite.yaml": {
-      "bytes": 12956,
-      "sha256": "e0fd166e95b1e0e72bf1c3718a961b32f1e370d2a5c6faca47bf5a08a3710899"
+      "bytes": 13882,
+      "sha256": "03f9b0f82b530d6a3f705b9dd9adc44cbb1e3a9beb9eb5c4658c2702f5b6c0a5"
     },
     "configs/qr/links.json": {
       "bytes": 831,
@@ -35,16 +36,16 @@
       "sha256": "5f473ec242c6667b9ea36140b197dcf9c83505cf968ec7c3eac6a5a6a8308cd4"
     },
     "configs/standalone-lite.yaml": {
-      "bytes": 124329,
-      "sha256": "837f883cb0008a3a245801769f4b7e2a8a3f78d9b5d6b01d30baaa080aef8807"
+      "bytes": 124940,
+      "sha256": "0a3280bb07c7e15ead7b372938308d60cb9e9f3635ceb2f3532ca45d6566fe86"
     },
     "configs/standalone-standard.yaml": {
-      "bytes": 1980262,
-      "sha256": "58bcdee8b0e0f79a8e8712a7876ff5aa751b587caddbf126e5b0869c0eb0aca8"
+      "bytes": 1980873,
+      "sha256": "64de448b01c5d588c52a5c8d9b02db9ce23f2e15dad61fef7c5d0c4da4566c6c"
     },
     "configs/standard.yaml": {
-      "bytes": 13230,
-      "sha256": "f0f21a277bf628ffbfa05303be2fccfd29c4796b6ddf0830deebeef8e27696b5"
+      "bytes": 14156,
+      "sha256": "51787fa616d74de62b1d32d0d3a87c9dc5f98398177d78d6ce6aa98f0363663f"
     },
     "rules/domain/ads-lite.mrs": {
       "bytes": 5726,
@@ -117,6 +118,10 @@
     "rules/p0/siri2.list": {
       "bytes": 682,
       "sha256": "c4ad495caa3ebe86a3527f372aa04ec4f7ced0685224b21d90af092f5c526696"
+    },
+    "rules/p0/siri3-extra.list": {
+      "bytes": 337,
+      "sha256": "83b32ee489c8a7564cddc2eed53a6140f4a6e36530adb4e31dbf55151deb25a7"
     },
     "rules/p0/siri3.list": {
       "bytes": 1019,

@@ -23,14 +23,20 @@ TARGET_REPO = "byx020119/Clash-ADBlock-Rules-AI"
 TARGET_BRANCH = "main"
 PLACEHOLDER_SUBSCRIPTION_URL = "https://example.com/your-clash-subscription"
 
-# Siri 3 is verified to be a superset of Siri 2 before rendering.
-P0_ROUTES = (
-    ("claude", "Claude专用"),
-    ("muse", "Muse专用"),
-    ("siri3", "Siri与推送"),
-    ("telegram", "Siri与推送"),
-)
 DAILY = "日常代理"
+# Display order and default selection (first option) are independent of matching order.
+P0_GROUPS = {
+    "claude": ("Claude专用", (DAILY,)),
+    "muse": ("Muse专用", ("Claude专用", DAILY)),
+    "siri2": ("Siri 2 基础", (DAILY, "Claude专用")),
+    "siri3-extra": ("Siri 3 扩展", ("Siri 2 基础", DAILY, "Claude专用")),
+    "telegram": ("Telegram 推送", (DAILY, "Claude专用")),
+}
+# Some new hosts also match Siri 2's apple-relay keyword. Use this order for DNS and routing.
+P0_ROUTES = tuple(
+    (key, P0_GROUPS[key][0])
+    for key in ("claude", "muse", "siri3-extra", "siri2", "telegram")
+)
 P0_NAMES = ("siri2", "siri3", "muse", "telegram", "claude", "all")
 UPSTREAM_FILES = (
     "standard.conf",
@@ -224,6 +230,22 @@ def overseas_doh(group: str, indent: int) -> list[str]:
     ]
 
 
+def render_p0_groups() -> list[str]:
+    lines = []
+    for service, (group, options) in P0_GROUPS.items():
+        lines.extend([
+            f"  - name: {group}",
+            "    type: select",
+            "    empty-fallback: REJECT",
+            "    proxies:",
+        ])
+        lines.extend(f"      - {option}" for option in options)
+        if service == "claude":
+            lines.append("      # - 美国纯净家宽")
+        lines.extend(["    use:", "      - Airport", ""])
+    return lines
+
+
 def render_config(
     *,
     profile: str,
@@ -356,33 +378,7 @@ def render_config(
         "    use:",
         "      - Airport",
         "",
-        "  - name: Claude专用",
-        "    type: select",
-        "    empty-fallback: REJECT",
-        "    proxies:",
-        "      - 日常代理",
-        "      # - 美国纯净家宽",
-        "    use:",
-        "      - Airport",
-        "",
-        "  - name: Muse专用",
-        "    type: select",
-        "    empty-fallback: REJECT",
-        "    proxies:",
-        "      - Claude专用",
-        "      - 日常代理",
-        "    use:",
-        "      - Airport",
-        "",
-        "  - name: Siri与推送",
-        "    type: select",
-        "    empty-fallback: REJECT",
-        "    proxies:",
-        "      - Claude专用",
-        "      - 日常代理",
-        "    use:",
-        "      - Airport",
-        "",
+        *render_p0_groups(),
         "  - name: Tailnet",
         "    type: select",
         "    proxies:",
@@ -605,10 +601,12 @@ def build(
         name: normalize_p0_list(blobs[f"lists/{name}.list"].decode("utf-8"))
         for name in P0_NAMES
     }
-    check(set(p0["siri2"]) <= set(p0["siri3"]), "siri3 must include siri2")
-    combined_p0 = list(
-        dict.fromkeys(p0["siri3"] + p0["muse"] + p0["telegram"] + p0["claude"])
-    )
+    # Keep siri3.list complete for existing standalone subscribers.
+    base = set(p0["siri2"])
+    check(base <= set(p0["siri3"]), "siri3 must include siri2")
+    p0["siri3-extra"] = [rule for rule in p0["siri3"] if rule not in base]
+    check(p0["siri3-extra"], "empty Siri 3 extension")
+    combined_p0 = list(dict.fromkeys(rule for key, _ in P0_ROUTES for rule in p0[key]))
     check(
         set(combined_p0) == set(p0["all"]) and len(combined_p0) == len(p0["all"]),
         "P0 list union drift",
@@ -707,6 +705,7 @@ def build(
         "p0.muse": len(p0["muse"]),
         "p0.siri2": len(p0["siri2"]),
         "p0.siri3": len(p0["siri3"]),
+        "p0.siri3.extra": len(p0["siri3-extra"]),
         "p0.telegram": len(p0["telegram"]),
         "local.total": len(local_domains) + len(local_ips),
         "overseas.total": len(overseas_domains),

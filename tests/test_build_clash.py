@@ -279,6 +279,10 @@ class ConverterUnitTests(unittest.TestCase):
 
             built = bc.build(out, source_dir=src, update_readme=False)
             self.assertEqual(built["counts"]["p0.total"], 5)
+            self.assertEqual(built["counts"]["p0.siri3.extra"], 1)
+            self.assertEqual(
+                (out / "rules/p0/siri3-extra.list").read_text(), "DOMAIN,seed.siri.apple.com\n"
+            )
             for name in (
                 "lite.yaml",
                 "standard.yaml",
@@ -398,6 +402,20 @@ class BuiltArtifactTests(unittest.TestCase):
         self.assertEqual(service("all"), set.union(*(service(k) for k, _ in bc.P0_ROUTES)))
         self.assertEqual(self.manifest["counts"]["p0.total"], len(service("all")))
 
+    def test_siri_extension_preserves_full_list_and_match_precedence(self) -> None:
+        def read(key):
+            return (ROOT / f"rules/p0/{key}.list").read_text("utf-8").splitlines()
+
+        base, full, extra = read("siri2"), read("siri3"), read("siri3-extra")
+        self.assertEqual(extra, [item for item in full if item not in base])
+        self.assertEqual(len(extra), self.manifest["counts"]["p0.siri3.extra"])
+        self.assertIn("DOMAIN,guzzoni.apple.com", base)
+        self.assertIn("DOMAIN,seed.siri.apple.com", extra)
+        # This host matches both a shared keyword and an extension exact rule.
+        self.assertIn("DOMAIN-KEYWORD,apple-relay", base)
+        self.assertIn("DOMAIN,apple-relay.akamaized.net", extra)
+        self.assertNotIn("DOMAIN,apple-relay.akamaized.net", base)
+
     def test_all_yaml_configs_parse_and_keep_priority_order(self) -> None:
         for name in (
             "lite.yaml",
@@ -453,23 +471,25 @@ class BuiltArtifactTests(unittest.TestCase):
                 self.assertNotIn("dialer-proxy", proxies_by_name["Tailscale"])
                 self.assertIn("# dialer-proxy: 日常代理", raw_text)
                 groups_by_name = {g["name"]: g for g in data["proxy-groups"]}
-                for expected in (
-                    "日常代理",
-                    "Claude专用",
-                    "Muse专用",
-                    "Siri与推送",
-                    "Tailnet",
-                    "广告拦截",
-                ):
-                    self.assertIn(expected, groups_by_name)
+                options = {
+                    "日常代理": [],
+                    "Claude专用": ["日常代理"],
+                    "Muse专用": ["Claude专用", "日常代理"],
+                    "Siri 2 基础": ["日常代理", "Claude专用"],
+                    "Siri 3 扩展": ["Siri 2 基础", "日常代理", "Claude专用"],
+                    "Telegram 推送": ["日常代理", "Claude专用"],
+                }
+                self.assertNotIn("Siri与推送", groups_by_name)
+                self.assertIn("广告拦截", groups_by_name)
                 airport = data["proxy-providers"]["Airport"]
                 self.assertEqual(airport["proxy"], "DIRECT")
                 self.assertIn("direct", airport["exclude-type"].split("|"))
-                for group in ("日常代理", "Claude专用", "Muse专用", "Siri与推送"):
+                for group, choices in options.items():
                     spec = groups_by_name[group]
                     self.assertEqual(spec["empty-fallback"], "REJECT")
                     self.assertEqual(spec["use"], ["Airport"])
-                    self.assertLessEqual(set(spec.get("proxies", [])), {"日常代理", "Claude专用"})
+                    self.assertEqual(spec["type"], "select")
+                    self.assertEqual(spec.get("proxies", []), choices)
 
                 tailnet = groups_by_name["Tailnet"]
                 self.assertEqual(tailnet["type"], "select")
@@ -478,8 +498,13 @@ class BuiltArtifactTests(unittest.TestCase):
                 # Exact priority order
                 rules = data["rules"]
                 first = []
-                routes = [("claude", "Claude专用"), ("muse", "Muse专用"),
-                          ("siri3", "Siri与推送"), ("telegram", "Siri与推送")]
+                routes = [
+                    ("claude", "Claude专用"),
+                    ("muse", "Muse专用"),
+                    ("siri3-extra", "Siri 3 扩展"),
+                    ("siri2", "Siri 2 基础"),
+                    ("telegram", "Telegram 推送"),
+                ]
                 providers = data["rule-providers"]
                 for i, (svc, group) in enumerate(routes):
                     key = "p0-" + svc
@@ -515,7 +540,7 @@ class BuiltArtifactTests(unittest.TestCase):
                     else "RULE-SET,ads-lite,广告拦截"
                 )
                 self.assertLess(
-                    rules.index("RULE-SET,p0-telegram,Siri与推送"),
+                    rules.index("RULE-SET,p0-telegram,Telegram 推送"),
                     rules.index(ad_rule),
                 )
                 self.assertLess(

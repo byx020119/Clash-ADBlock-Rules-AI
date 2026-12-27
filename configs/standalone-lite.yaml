@@ -47,12 +47,15 @@ dns:
     'rule-set:p0-muse':
       - 'https://1.1.1.1/dns-query#Muse专用'
       - 'https://dns.google/dns-query#Muse专用'
-    'rule-set:p0-siri3':
-      - 'https://1.1.1.1/dns-query#Siri与推送'
-      - 'https://dns.google/dns-query#Siri与推送'
+    'rule-set:p0-siri3-extra':
+      - 'https://1.1.1.1/dns-query#Siri 3 扩展'
+      - 'https://dns.google/dns-query#Siri 3 扩展'
+    'rule-set:p0-siri2':
+      - 'https://1.1.1.1/dns-query#Siri 2 基础'
+      - 'https://dns.google/dns-query#Siri 2 基础'
     'rule-set:p0-telegram':
-      - 'https://1.1.1.1/dns-query#Siri与推送'
-      - 'https://dns.google/dns-query#Siri与推送'
+      - 'https://1.1.1.1/dns-query#Telegram 推送'
+      - 'https://dns.google/dns-query#Telegram 推送'
     '+.ts.net':
       - tailscale://Tailscale
     'rule-set:local-domain':
@@ -126,12 +129,31 @@ proxy-groups:
     use:
       - Airport
 
-  - name: Siri与推送
+  - name: Siri 2 基础
     type: select
     empty-fallback: REJECT
     proxies:
-      - Claude专用
       - 日常代理
+      - Claude专用
+    use:
+      - Airport
+
+  - name: Siri 3 扩展
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - Siri 2 基础
+      - 日常代理
+      - Claude专用
+    use:
+      - Airport
+
+  - name: Telegram 推送
+    type: select
+    empty-fallback: REJECT
+    proxies:
+      - 日常代理
+      - Claude专用
     use:
       - Airport
 
@@ -249,7 +271,22 @@ rule-providers:
       - 'DOMAIN,llama.developer.meta.com'
       - 'DOMAIN-SUFFIX,llama.com'
       - 'DOMAIN-SUFFIX,llamameta.net'
-  p0-siri3:
+  p0-siri3-extra:
+    type: inline
+    behavior: classical
+    payload:
+      - 'DOMAIN,mask-api.fe2.apple-dns.net'
+      - 'DOMAIN,seed.siri.apple.com'
+      - 'DOMAIN,seed-sequoia.siri.apple.com'
+      - 'DOMAIN,seed-swallow.siri.apple.com'
+      - 'DOMAIN,api-siri-prod.apple.com'
+      - 'DOMAIN-SUFFIX,siri.apple.com'
+      - 'DOMAIN-SUFFIX,siri.com'
+      - 'DOMAIN,probe.icloud.com'
+      - 'DOMAIN,metrics.icloud.com'
+      - 'DOMAIN,apple-carry-relay.cloudflare.com'
+      - 'DOMAIN,apple-relay.akamaized.net'
+  p0-siri2:
     type: inline
     behavior: classical
     payload:
@@ -270,21 +307,10 @@ rule-providers:
       - 'DOMAIN-SUFFIX,mask-h2.icloud.com'
       - 'DOMAIN,mask-api.icloud.com'
       - 'DOMAIN,mask-api.fe.apple-dns.net'
-      - 'DOMAIN,mask-api.fe2.apple-dns.net'
       - 'DOMAIN,mask-t.apple-dns.net'
       - 'DOMAIN-SUFFIX,mask.apple-dns.net'
       - 'DOMAIN,gateway.icloud.com'
       - 'DOMAIN-KEYWORD,apple-intelligence'
-      - 'DOMAIN,seed.siri.apple.com'
-      - 'DOMAIN,seed-sequoia.siri.apple.com'
-      - 'DOMAIN,seed-swallow.siri.apple.com'
-      - 'DOMAIN,api-siri-prod.apple.com'
-      - 'DOMAIN-SUFFIX,siri.apple.com'
-      - 'DOMAIN-SUFFIX,siri.com'
-      - 'DOMAIN,probe.icloud.com'
-      - 'DOMAIN,metrics.icloud.com'
-      - 'DOMAIN,apple-carry-relay.cloudflare.com'
-      - 'DOMAIN,apple-relay.akamaized.net'
   p0-telegram:
     type: inline
     behavior: classical
@@ -4787,9 +4813,11 @@ rules:
   - RULE-SET,p0-claude,REJECT
   - RULE-SET,p0-muse,Muse专用
   - RULE-SET,p0-muse,REJECT
-  - RULE-SET,p0-siri3,Siri与推送
-  - RULE-SET,p0-siri3,REJECT
-  - RULE-SET,p0-telegram,Siri与推送
+  - RULE-SET,p0-siri3-extra,Siri 3 扩展
+  - RULE-SET,p0-siri3-extra,REJECT
+  - RULE-SET,p0-siri2,Siri 2 基础
+  - RULE-SET,p0-siri2,REJECT
+  - RULE-SET,p0-telegram,Telegram 推送
   - RULE-SET,p0-telegram,REJECT
 
   # Tailscale 内网与 MagicDNS（已配合 fake-ip-filter 与 tailscale:// 解析真实 100.x IP）
