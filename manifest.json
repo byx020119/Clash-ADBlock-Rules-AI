@@ -17,10 +17,42 @@
     "p0.telegram": 10,
     "p0.total": 135
   },
+  "inputs": {
+    "anti": {
+      "path": "anti-ad-surge.txt",
+      "repo": "privacy-protection-tools/anti-AD",
+      "revision": "87ecaab199af369ead068829dae9f2e950e86365",
+      "sha256": "49dc503e3aad7570e71a3d5d530f0d4a50024d40c64d6b8add98ef805abd1328"
+    },
+    "awa": {
+      "path": "Filters/AWAvenue-Ads-Rule-Surge-RULE-SET-Only.Ads.list",
+      "repo": "TG-Twilight/AWAvenue-Ads-Rule",
+      "revision": "affa8a51bdbddd5e5a33083bc50e4425461ff851",
+      "sha256": "44c9ca947f1f683c8b1094cbe0362bec789e88f899961487a1a358fc55b9aa9c"
+    },
+    "felix": {
+      "path": "accelerated-domains.china.conf",
+      "repo": "felixonmars/dnsmasq-china-list",
+      "revision": "cec9ce1eb38bc8feced1282cf494a82e4e8b1e5f",
+      "sha256": "480cb73504d5de7fd02d697e7b861a2de1e566f098666d1b23f40e88fa9dc300"
+    },
+    "johnshall": {
+      "path": "sr_ad_only.conf",
+      "repo": "Johnshall/Shadowrocket-ADBlock-Rules-Forever",
+      "revision": "216e663f478537c6598a9c232594998089c120f5",
+      "sha256": "f1a74cdcfc39086cfa1fa942b0a0ee62320cec08e1a2bafa3b2c9023fabe7ecc"
+    },
+    "v2fly": {
+      "path": "data/",
+      "repo": "v2fly/domain-list-community",
+      "revision": "2c22408bf551d648cad456c14499ca7a508e8952",
+      "sha256": "0c0ce927883005d03832c54edba7fdf1d4376b3fcf0578d69d4891bd200dceaf"
+    }
+  },
   "outputs": {
     "configs/lite.yaml": {
-      "bytes": 13882,
-      "sha256": "03f9b0f82b530d6a3f705b9dd9adc44cbb1e3a9beb9eb5c4658c2702f5b6c0a5"
+      "bytes": 13857,
+      "sha256": "58d996cff685cbf1b85d62ef5d516f899cbab10a9467406ff8c3e38192563564"
     },
     "configs/qr/links.json": {
       "bytes": 831,
@@ -35,16 +67,16 @@
       "sha256": "5f473ec242c6667b9ea36140b197dcf9c83505cf968ec7c3eac6a5a6a8308cd4"
     },
     "configs/standalone-lite.yaml": {
-      "bytes": 124940,
-      "sha256": "0a3280bb07c7e15ead7b372938308d60cb9e9f3635ceb2f3532ca45d6566fe86"
+      "bytes": 124915,
+      "sha256": "cf0172bb6239e295dd67b43d16532b64bf44a27c71db5516c90ff76ce39416db"
     },
     "configs/standalone-standard.yaml": {
-      "bytes": 1980873,
-      "sha256": "64de448b01c5d588c52a5c8d9b02db9ce23f2e15dad61fef7c5d0c4da4566c6c"
+      "bytes": 1980848,
+      "sha256": "6be5fccaa8f5bfb73281d5c9ae6598ba1212672cd0ceca53281f85a3d25e90c7"
     },
     "configs/standard.yaml": {
-      "bytes": 14156,
-      "sha256": "51787fa616d74de62b1d32d0d3a87c9dc5f98398177d78d6ce6aa98f0363663f"
+      "bytes": 14131,
+      "sha256": "20206e002770a3b7962908354ab89d235beeb618a85d820ad10fa62925544689"
     },
     "rules/domain/ads-lite.mrs": {
       "bytes": 5726,
@@ -127,41 +159,85 @@
       "sha256": "be7ca9bbb6079b0873d4e59b6827ca6f5d73ab80ade358381689a6bbf1f5adee"
     }
   },
-  "upstream": {
-    "branch": "main",
-    "inputs": {
-      "anti": {
-        "path": "anti-ad-surge.txt",
-        "repo": "privacy-protection-tools/anti-AD",
-        "revision": "87ecaab199af369ead068829dae9f2e950e86365",
-        "sha256": "49dc503e3aad7570e71a3d5d530f0d4a50024d40c64d6b8add98ef805abd1328"
-      },
-      "awa": {
-        "path": "Filters/AWAvenue-Ads-Rule-Surge-RULE-SET-Only.Ads.list",
-        "repo": "TG-Twilight/AWAvenue-Ads-Rule",
-        "revision": "affa8a51bdbddd5e5a33083bc50e4425461ff851",
-        "sha256": "44c9ca947f1f683c8b1094cbe0362bec789e88f899961487a1a358fc55b9aa9c"
-      },
-      "felix": {
-        "path": "accelerated-domains.china.conf",
-        "repo": "felixonmars/dnsmasq-china-list",
-        "revision": "cec9ce1eb38bc8feced1282cf494a82e4e8b1e5f",
-        "sha256": "480cb73504d5de7fd02d697e7b861a2de1e566f098666d1b23f40e88fa9dc300"
-      },
-      "johnshall": {
-        "path": "sr_ad_only.conf",
-        "repo": "Johnshall/Shadowrocket-ADBlock-Rules-Forever",
-        "revision": "216e663f478537c6598a9c232594998089c120f5",
-        "sha256": "f1a74cdcfc39086cfa1fa942b0a0ee62320cec08e1a2bafa3b2c9023fabe7ecc"
-      },
-      "v2fly": {
-        "path": "data/",
-        "repo": "v2fly/domain-list-community",
-        "revision": "2c22408bf551d648cad456c14499ca7a508e8952",
-        "sha256": "0c0ce927883005d03832c54edba7fdf1d4376b3fcf0578d69d4891bd200dceaf"
-      }
-    },
-    "repo": "byx020119/Shadowrocket-ADBlock-Rules-AI",
-    "revision": "2148d21eefbaf0c744fd15e8cc551ff28dad5447"
+  "policy": {
+    "policy/cn.toml": "6cfd10a6d991bd4b2ed083c84be99247ebe8508daa5b1d67d79dbd2d2a4c45ab",
+    "policy/routes.toml": "0d5b6a6594e96631e5f840f824ab95a5dfd111e927d82e2f4e6f78f31bcaf0eb",
+    "policy/services.toml": "cbc73ba453eaef837a2a4cc64e360db7242bc7bf81d39c8607628b9829c6f10a",
+    "policy/services/claude.list": "bb004770ae4108fbedadbf63612276a4ca51c1298063eb043864287982a87ba9",
+    "policy/services/muse.list": "4f869550cd875b02080c777775e16b97b89818f5520e2411dd6825cb6a3c1977",
+    "policy/services/siri2.list": "c4ad495caa3ebe86a3527f372aa04ec4f7ced0685224b21d90af092f5c526696",
+    "policy/services/siri3-extra.list": "83b32ee489c8a7564cddc2eed53a6140f4a6e36530adb4e31dbf55151deb25a7",
+    "policy/services/telegram.list": "be7ca9bbb6079b0873d4e59b6827ca6f5d73ab80ade358381689a6bbf1f5adee"
+  },
+  "selection": {
+    "active_families": 127,
+    "anti_suffix": 105430,
+    "awa_exact": 654,
+    "business_apex": [
+      "36kr.com",
+      "aixifan.com",
+      "bitauto.com",
+      "fqnovel.com",
+      "hupu.com",
+      "ifanrusercontent.com",
+      "jiemian.com",
+      "kkmh.com",
+      "kuaiduizuoye.com",
+      "lizhifm.com",
+      "meitu.com",
+      "meitudata.com",
+      "mihoyo.com",
+      "qdmm.com",
+      "qidian.com",
+      "qm989.com",
+      "ruanmei.com",
+      "ruguoapp.com",
+      "suning.com",
+      "umiwi.com",
+      "v3mh.com",
+      "win7china.com",
+      "wtzw.com",
+      "xmcimg.com",
+      "yiche.com",
+      "yuanfudao.com",
+      "zybang.com"
+    ],
+    "dual": 3181,
+    "felix_domains": 107611,
+    "new_family": 0,
+    "primary": 539,
+    "priority_overrides": [
+      "+.ads.sift.co.uk",
+      "+.azimuthsifters.cyou",
+      "+.browser-http-intake.logs.datadoghq.com",
+      "+.browser-http-intake.logs.datadoghq.eu",
+      "+.crepysifters.click",
+      "+.greyscassenaoutsift.cyou",
+      "+.liangsresift.com",
+      "+.metrics.icloud.com",
+      "+.modemsiftinglung.cyou",
+      "+.paternitypassengersift.com",
+      "+.resiftrestis.com",
+      "+.rum-http-intake.logs.datadoghq.com",
+      "+.rum-http-intake.logs.datadoghq.eu",
+      "+.sentrydramm.com",
+      "+.session-replay.browser-intake-datadoghq.com",
+      "+.siftedcentro.com",
+      "+.siftingshrouds.click",
+      "+.siftoctaveuntimed.qpon"
+    ],
+    "standard_exact": 527,
+    "standard_suffix": 60711,
+    "v2fly_files": 1564,
+    "vetoed": [
+      "doudou.com",
+      "mcbaas.work",
+      "mcdemo.show",
+      "mchost.guru",
+      "myparallelstory.com",
+      "pixeldance.com",
+      "tcwqqdy.guru",
+      "trae.guru"
+    ]
   }
 }

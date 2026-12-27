@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_clash as bc  # noqa: E402
 import qr_gen as qr  # noqa: E402
+import sources
+import selection
+from unittest.mock import patch
 
 
 def _eval_gf_poly(coeffs: list[int], x: int) -> int:
@@ -96,8 +99,7 @@ def _decode_qr_byte_mode(version: int, matrix: list[list[bool]]) -> str:
 
     total_cw = qr._total_codewords(version)
     codewords = [
-        sum(bits[i + j] << (7 - j) for j in range(8))
-        for i in range(0, total_cw * 8, 8)
+        sum(bits[i + j] << (7 - j) for j in range(8)) for i in range(0, total_cw * 8, 8)
     ]
 
     # De-interleave blocks and verify Reed-Solomon syndromes == 0
@@ -191,125 +193,92 @@ class QRCodeTests(unittest.TestCase):
             self.assertEqual(w, h)
 
 
-class ConverterUnitTests(unittest.TestCase):
-    def test_domain_and_ip_conversion_preserves_apex_exact_match(self) -> None:
-        domains, ips = bc.split_domain_and_ip(
-            [
-                "DOMAIN,hupu.com,DIRECT",
-                "DOMAIN-SUFFIX,douyin.com,DIRECT",
-                "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
-                "IP-CIDR6,fc00::/7,DIRECT,no-resolve",
-            ],
-            "DIRECT",
-        )
-        self.assertEqual(domains, ["+.douyin.com", "hupu.com"])
-        self.assertEqual(ips, ["192.168.0.0/16", "fc00::/7"])
-
-    def test_synthetic_build_produces_valid_yaml_and_qr(self) -> None:
-        sample_conf = "\n".join(
-            [
-                "[General]",
-                "ipv6 = false",
-                "[Rule]",
-                "# local",
-                "DOMAIN,localhost,DIRECT",
-                "DOMAIN-SUFFIX,lan,DIRECT",
-                "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve",
-                "# P0",
-                "DOMAIN,guzzoni.apple.com,PROXY",
-                "DOMAIN,seed.siri.apple.com,PROXY",
-                "DOMAIN-SUFFIX,muse.ai,PROXY",
-                "DOMAIN-SUFFIX,push.apple.com,PROXY",
-                "DOMAIN-SUFFIX,claude.ai,PROXY",
-                "# Advertising",
-                "DOMAIN,googleads.g.doubleclick.net,REJECT",
-                "# overseas",
-                "DOMAIN-SUFFIX,wetv.qq.com,PROXY",
-                "# cn/media",
-                "DOMAIN,v3-dy-o.zjcdn.com,DIRECT",
-                "# cn/hosts",
-                "DOMAIN,cdn.ynuf.aliapp.org,DIRECT",
-                "# cn/products",
-                "DOMAIN,hupu.com,DIRECT",
-                "DOMAIN-SUFFIX,douyin.com,DIRECT",
-                "# cn/local",
-                "DOMAIN,time.apple.com,DIRECT",
-                "DOMAIN-SUFFIX,cn,DIRECT",
-                "# fallback",
-                "GEOIP,CN,DIRECT",
-                "FINAL,PROXY",
-                "",
-            ]
-        ).encode("utf-8")
-
-        with tempfile.TemporaryDirectory() as tmp:
-            src = Path(tmp) / "src"
-            out = Path(tmp) / "out"
-            (src / "lists").mkdir(parents=True)
-            (src / "standard.conf").write_bytes(sample_conf)
-            (src / "lite.conf").write_bytes(sample_conf)
-            (src / "NOTICE").write_text("Synthetic notice\n", encoding="utf-8")
-            (src / "lists" / "siri2.list").write_text("DOMAIN,guzzoni.apple.com\n")
-            (src / "lists" / "siri3.list").write_text(
-                "DOMAIN,guzzoni.apple.com\nDOMAIN,seed.siri.apple.com\n"
-            )
-            (src / "lists" / "muse.list").write_text("DOMAIN-SUFFIX,muse.ai\n")
-            (src / "lists" / "telegram.list").write_text("DOMAIN-SUFFIX,push.apple.com\n")
-            (src / "lists" / "claude.list").write_text("DOMAIN-SUFFIX,claude.ai\n")
-            (src / "lists" / "all.list").write_text(
-                "\n".join(
-                    [
-                        "DOMAIN,guzzoni.apple.com",
-                        "DOMAIN,seed.siri.apple.com",
-                        "DOMAIN-SUFFIX,muse.ai",
-                        "DOMAIN-SUFFIX,push.apple.com",
-                        "DOMAIN-SUFFIX,claude.ai",
-                    ]
-                )
-                + "\n"
-            )
-            manifest = {
-                "outputs": {
-                    "standard.conf": {"sha256": bc.digest(sample_conf)},
-                    "lite.conf": {"sha256": bc.digest(sample_conf)},
-                },
-                "inputs": {},
-            }
-            (src / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
-
-            built = bc.build(out, source_dir=src, update_readme=False)
-            self.assertEqual(built["counts"]["p0.total"], 5)
-            self.assertEqual(built["counts"]["p0.siri3.extra"], 1)
+class IndependentBuildTests(unittest.TestCase):
+    def test_manual_lists_are_the_only_source_of_service_rules(self):
+        for key, items in selection.service_lists().items():
             self.assertEqual(
-                (out / "rules/p0/siri3-extra.list").read_text(), "DOMAIN,seed.siri.apple.com\n"
+                items, (ROOT / "rules/p0" / (key + ".list")).read_text().splitlines()
             )
-            for name in (
-                "lite.yaml",
-                "standard.yaml",
-                "standalone-lite.yaml",
-                "standalone-standard.yaml",
-            ):
-                parsed = yaml.safe_load((out / "configs" / name).read_text("utf-8"))
-                self.assertEqual(parsed["mode"], "rule")
-                self.assertEqual(
-                    parsed["proxy-providers"]["Airport"]["url"],
-                    bc.PLACEHOLDER_SUBSCRIPTION_URL,
-                )
-                self.assertIn("+.ts.net", parsed["dns"]["fake-ip-filter"])
-                self.assertEqual(
-                    parsed["dns"]["nameserver-policy"]["+.ts.net"],
-                    ["tailscale://Tailscale"],
-                )
-                self.assertEqual(parsed["rules"][-3:], ["GEOIP,CN,DIRECT", "MATCH,日常代理", "MATCH,REJECT"])
-            for name in ("standard", "lite"):
-                _verify_png((out / "configs" / "qr" / f"{name}.png").read_bytes())
 
-            # A same-size change to the merged rules must fail the build.
-            (src / "lists/claude.list").write_text("DOMAIN-SUFFIX,other.example\n")
-            all_path = src / "lists/all.list"
-            all_path.write_text(all_path.read_text().replace("claude.ai", "other.example"))
-            with self.assertRaisesRegex(ValueError, "conf P0"):
-                bc.build(out, source_dir=src, update_readme=False)
+    def test_invalid_service_fallback_and_duplicate_priority(self):
+        first = dict(name="A", priority=1, follow=["日常代理"])
+        for other in [
+            dict(name="B", priority=2, follow=["DIRECT"]),
+            dict(name="B", priority=1, follow=["A"]),
+            dict(name="A", priority=2, follow=["日常代理"]),
+        ]:
+            with self.assertRaises(ValueError):
+                selection.service_groups({"a": first, "b": other})
+
+    def test_upstream_failure_does_not_publish(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = Path(tmp)
+            with patch.object(bc, "load", side_effect=ValueError("offline")):
+                with self.assertRaisesRegex(ValueError, "offline"):
+                    bc.build(dst, dst, None, "test")
+            self.assertEqual(list(dst.iterdir()), [])
+
+    def test_locked_snapshot_refuses_tampering_without_network(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            key = "felix"
+            rev = "a" * 40
+            (Path(tmp) / f"{key}-{rev}").write_bytes(b"modified")
+            with patch.dict(
+                sources.SOURCES, {key: sources.SOURCES[key]}, clear=True
+            ), patch.object(sources, "fetch", side_effect=AssertionError("network")):
+                with self.assertRaisesRegex(ValueError, "snapshot mismatch"):
+                    sources.load(tmp, {key: {"revision": rev}}, offline=True)
+
+    def test_bad_coverage_is_rejected(self):
+        with self.assertRaises(ValueError):
+            selection.catalog({"geolocation-cn": "include:geolocation-cn"})
+        with self.assertRaises(ValueError):
+            selection.parse_lite("#Total lines: 2\nDOMAIN,a.example")
+        with self.assertRaisesRegex(ValueError, "unsafe ad IP"):
+            selection.parse_ads("[Rule]\nIP-CIDR,10.0.0.0/8,REJECT")
+        with self.assertRaisesRegex(ValueError, "excessive churn"):
+            selection.check_changes(ROOT, {"ads-standard": []}, {})
+
+    def test_additions_and_withdrawals(self):
+        files = {"geolocation-cn": "include:app", "app": "first.example"}
+
+        def current():
+            return selection.products(files["app"])[0]
+
+        self.assertEqual(current(), {"first.example"})
+        files["app"] = "next.example\nfirst.example @!cn\nads.example @ads"
+        self.assertEqual(current(), {"next.example"})
+
+    def test_no_service_parent_on_cn_or_ads(self):
+        p0 = selection.service_lists()["all"]
+        for target in ("cn", "ads-standard"):
+            domains = {
+                k: [] for k in ("cn", "local", "overseas", "ads-standard", "ads-lite")
+            }
+            domains[target].append("+.anthropic.com")
+            with self.assertRaisesRegex(ValueError, "service"):
+                selection.guard(p0, domains, {})
+
+    def test_only_named_public_inputs_and_local_policies(self):
+        m = json.loads((ROOT / "manifest.json").read_text())
+        self.assertEqual(set(m["inputs"]), set(sources.SOURCES))
+        self.assertEqual(m["policy"], bc.policy_hashes())
+        for key, meta in m["inputs"].items():
+            repo, _, path = sources.SOURCES[key]
+            self.assertFalse(repo.startswith("byx020119/"))
+            self.assertEqual((meta["repo"], meta["path"]), (repo, path))
+            self.assertRegex(meta["revision"], r"^[a-f0-9]{40}$")
+            self.assertRegex(meta["sha256"], r"^[a-f0-9]{64}$")
+
+    def test_service_precedence_after_adding_another_group(self):
+        groups, routes = selection.service_groups(
+            {
+                "app": dict(name="App", priority=20, follow=["日常代理"]),
+                "extra": dict(name="Extra", priority=10, follow=["App"]),
+            }
+        )
+        self.assertEqual(list(groups), ["app", "extra"])
+        self.assertEqual(routes, (("extra", "Extra"), ("app", "App")))
 
 
 @unittest.skipUnless(
@@ -355,7 +324,7 @@ class BuiltArtifactTests(unittest.TestCase):
                     )
                 )
 
-    def test_rulesets_preserve_v2_guarantees(self) -> None:
+    def test_service_and_domestic_canaries(self) -> None:
         cn_lines = set((ROOT / "rules/domain/cn.txt").read_text("utf-8").splitlines())
         overseas_lines = set(
             (ROOT / "rules/domain/overseas.txt").read_text("utf-8").splitlines()
@@ -383,13 +352,13 @@ class BuiltArtifactTests(unittest.TestCase):
         self.assertIn("+.vibes.ai", overseas_lines)
         self.assertIn("googleads.g.doubleclick.net", ads_lite)
         self.assertTrue(
-            "googleads.g.doubleclick.net" in ads_std
-            or "+.doubleclick.net" in ads_std
+            "googleads.g.doubleclick.net" in ads_std or "+.doubleclick.net" in ads_std
         )
 
         # P0 Claude rules
         self.assertIn("DOMAIN-SUFFIX,claude.ai", claude_lines)
         self.assertIn("IP-ASN,399358,no-resolve", claude_lines)
+
         def service(key):
             return set((ROOT / f"rules/p0/{key}.list").read_text("utf-8").splitlines())
 
@@ -401,7 +370,9 @@ class BuiltArtifactTests(unittest.TestCase):
         self.assertIn("DOMAIN,auth.meta.com", service("muse"))
         self.assertIn("DOMAIN-SUFFIX,push.apple.com", service("telegram"))
         self.assertIn("DOMAIN,api.anthropic.com", claude_lines)
-        self.assertEqual(service("all"), set.union(*(service(k) for k, _ in bc.P0_ROUTES)))
+        self.assertEqual(
+            service("all"), set.union(*(service(k) for k, _ in bc.P0_ROUTES))
+        )
         self.assertEqual(self.manifest["counts"]["p0.total"], len(service("all")))
 
     def test_siri_groups_partition_shared_and_extension_rules(self) -> None:
@@ -440,7 +411,10 @@ class BuiltArtifactTests(unittest.TestCase):
                 dns = data["dns"]
                 self.assertEqual(dns["enhanced-mode"], "fake-ip")
                 self.assertTrue(dns["respect-rules"])
-                domestic = [f"https://{h}/dns-query#DIRECT" for h in ("dns.alidns.com", "doh.pub")]
+                domestic = [
+                    f"https://{h}/dns-query#DIRECT"
+                    for h in ("dns.alidns.com", "doh.pub")
+                ]
                 policy = dns["nameserver-policy"]
                 self.assertEqual(dns["direct-nameserver"], domestic)
                 self.assertEqual(dns["proxy-server-nameserver"], domestic)
@@ -448,7 +422,10 @@ class BuiltArtifactTests(unittest.TestCase):
                 self.assertNotIn("fallback", dns)
 
                 def remote(group):
-                    return [f"https://{h}/dns-query#{group}" for h in ("1.1.1.1", "dns.google")]
+                    return [
+                        f"https://{h}/dns-query#{group}"
+                        for h in ("1.1.1.1", "dns.google")
+                    ]
 
                 self.assertEqual(dns["nameserver"], remote("日常代理"))
                 self.assertEqual(policy["rule-set:overseas"], remote("日常代理"))
@@ -511,10 +488,17 @@ class BuiltArtifactTests(unittest.TestCase):
                 providers = data["rule-providers"]
                 for i, (svc, group) in enumerate(routes):
                     key = "p0-" + svc
-                    items = (ROOT / f"rules/p0/{svc}.list").read_text("utf-8").splitlines()
-                    self.assertEqual(providers[key], {
-                        "type": "inline", "behavior": "classical", "payload": items,
-                    })
+                    items = (
+                        (ROOT / f"rules/p0/{svc}.list").read_text("utf-8").splitlines()
+                    )
+                    self.assertEqual(
+                        providers[key],
+                        {
+                            "type": "inline",
+                            "behavior": "classical",
+                            "payload": items,
+                        },
+                    )
                     keys = [key]
                     if not name.startswith("standalone-"):
                         keys.append(key + "-live")
@@ -525,9 +509,9 @@ class BuiltArtifactTests(unittest.TestCase):
                     self.assertEqual(policy[policy_keys[i]], remote(group))
                     for k in keys:
                         first.extend([f"RULE-SET,{k},{group}", f"RULE-SET,{k},REJECT"])
-                self.assertEqual(rules[:len(first)], first)
+                self.assertEqual(rules[: len(first)], first)
                 self.assertEqual(
-                    rules[len(first):len(first)+2],
+                    rules[len(first) : len(first) + 2],
                     [
                         "DOMAIN-SUFFIX,ts.net,Tailnet",
                         "IP-CIDR,100.64.0.0/10,Tailnet,no-resolve",
@@ -554,7 +538,9 @@ class BuiltArtifactTests(unittest.TestCase):
                     rules.index("RULE-SET,overseas,日常代理"),
                     rules.index("RULE-SET,cn-direct,DIRECT"),
                 )
-                self.assertEqual(rules[-3:], ["GEOIP,CN,DIRECT", "MATCH,日常代理", "MATCH,REJECT"])
+                self.assertEqual(
+                    rules[-3:], ["GEOIP,CN,DIRECT", "MATCH,日常代理", "MATCH,REJECT"]
+                )
 
 
 if __name__ == "__main__":

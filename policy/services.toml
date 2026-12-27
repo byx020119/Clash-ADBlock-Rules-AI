@@ -1,0 +1,26 @@
+# 表格顺序决定面板顺序。较小的 priority 先匹配，业务与 DNS 共用。
+# 每组还会列出 Airport 的节点。follow 的第一项是首次加载的默认选择。
+[claude]
+name = "Claude专用"
+priority = 10
+follow = ["日常代理"]
+
+[muse]
+name = "Muse专用"
+priority = 20
+follow = ["Claude专用", "日常代理"]
+
+[siri2]
+name = "Siri 2 基础"
+priority = 40
+follow = ["日常代理", "Claude专用"]
+
+[siri3-extra]
+name = "Siri 3 扩展"
+priority = 30
+follow = ["Siri 2 基础", "日常代理", "Claude专用"]
+
+[telegram]
+name = "Telegram 推送"
+priority = 50
+follow = ["日常代理", "Claude专用"]

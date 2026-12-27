@@ -1,10 +1,10 @@
 # Clash-ADBlock-Rules-AI
 
-面向 **Clash / mihomo** 内核（兼容 [`clash.md`](https://clash.md/)、Clash Verge Rev、FlClash、Mihomo Party 等）的 AI 增强分流与去广告配置。
+**让不同应用走不同出口。** 例如，Claude 用节点 A，Muse 用节点 B，Siri 和推送跟随日常代理。每个专项都能单独选节点，mihomo 发起的专项 DNS 查询也跟随对应策略组。
 
-**[五个专项可独立选节点](#五个专项怎么选节点)**，业务和 DNS 跟随同一策略组。Standard 和 Lite 均支持。
+[扫码导入](#扫码导入推荐远程-mrs-热更新版) · [五个专项](#五个专项怎么选节点) · [规则集直链](#规则集清单支持单独引用) · [架构与上游](#架构与上游) · [构建记录](https://github.com/byx020119/Clash-ADBlock-Rules-AI/actions/workflows/sync-clash.yml)
 
-所有规则**单一来源每日自动同步**自 [Shadowrocket-ADBlock-Rules-AI](https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI)（`main` 分支 V2 正式版），经 SHA-256 校验后自动拆分为独立的 `rule-providers`，并调用官方 `mihomo` 编译为低内存占用的 **`.mrs` 二进制规则集**，兼顾 iOS Packet Tunnel 内存限制与桌面端全平台复用。
+适用于支持本文配置的 mihomo 客户端。项目独立维护专项、DNS、国内分流和广告过滤，每日从第三方数据源直接构建。Standard 和 Lite 共用 **<!--count:p0.total-->135 条专项规则**和 **<!--count:cn.total-->3,763 条国内直连规则**，仅广告范围不同。
 
 ---
 
@@ -16,7 +16,7 @@
 | :---: | :---: |
 | <img src="configs/qr/standard.png" width="220" alt="Standard 扫码导入二维码"> | <img src="configs/qr/lite.png" width="220" alt="Lite 扫码导入二维码"> |
 | [`configs/standard.yaml`](configs/standard.yaml) | [`configs/lite.yaml`](configs/lite.yaml) |
-| 精确广告主机 + 广告后缀 + IPv4 拦截（`.mrs` 压缩加载） | 仅拦截经双源复核的精确广告主机，误拦风险最低 |
+| **<!--count:ads.standard.total-->61,346 条** · 精确主机、后缀和 IPv4 | **<!--count:ads.lite-->644 条** · 仅双源确认的精确主机 |
 
 > **导入后请填写订阅地址**。配置不含机场节点，请到这份配置的 **代理集合（`proxy-providers` → `Airport`）** 中，将占位地址 `https://example.com/your-clash-subscription` 替换为你自己的机场 Clash 订阅链接并保存。机场订阅默认直连下载，请使用本地网络能直接访问的 HTTPS 地址。若订阅只能通过代理访问，需为 `Airport.proxy` 指定独立可用的引导节点，避免依赖该订阅自身。
 
@@ -136,22 +136,51 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
 - **选组与缓存**。需要固定出口时请手动选定稳定节点，切换后重连并清理缓存。策略组相同无法保证轮换节点的公网 IP 固定。Fake-IP 下部分域名由代理远端解析，应用自带的加密 DNS 和未识别的裸 IP 也可能绕过域名策略。
 - **解析引导**。代理节点域名和直连请求使用国内 DoH。引导解析使用阿里、腾讯 DNS。内核提示 classical 规则集在 DNS 中仅匹配域名属于预期行为，IP、ASN 仍参与业务分流。
 
+## 架构与上游
+
+![本地维护专项，直接读取五个公开数据源，检查规则与 DNS 后发布 Standard 和 Lite](assets/architecture.svg)
+
+| 规则来源 | 本仓库如何使用 |
+| --- | --- |
+| [本地专项](policy/services/) 与 [策略组定义](policy/services.toml) | 人工复核应用依赖。业务、DNS、内置快照和在线列表共用一套匹配顺序 |
+| [felixonmars](https://github.com/felixonmars/dnsmasq-china-list) 与 [v2fly](https://github.com/v2fly/domain-list-community) | 根据[国内策略](policy/cn.toml)复核产品和 CDN，保留精确主机与后缀的差别。海外例外先于国内白名单 |
+| [AWAvenue](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) 与 [anti-AD](https://github.com/privacy-protection-tools/anti-AD) | 只选 AWAvenue 精确主机，经专项排除和 anti-AD 后缀确认后进入 Lite |
+| [Johnshall](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/tree/release) | Standard 只读取纯广告文件中的后缀和 IPv4，再补上 Lite 中尚未覆盖的精确主机 |
+
+[上游对比、样本数据与专项来源](SOURCES.md) · [本地例外](policy/routes.toml) · [构建输入和哈希](manifest.json)
+
 ## 更新方式
 
-[同步任务](.github/workflows/sync-clash.yml)计划每天北京时间 10:47 从 Shadowrocket 正式版构建。GitHub 可能延迟执行，实际来源提交见 [manifest.json](manifest.json)。
+[GitHub Actions](.github/workflows/sync-clash.yml) 计划每天北京时间 10:47 运行，支持手动触发。修改策略、脚本或测试后也会构建。实际时间取决于 GitHub 排队情况。
+
+每次构建都从当前来源重新筛选，自动反映上游的新增与撤回。获取失败、异常增删、专项冲突、离线复现或内核测试失败时，工作流会停止发布。只有文件发生变化时才在 `main` 追加普通提交。
 
 - **远程版**内置发布时的完整专项快照，远程列表按 24 小时间隔检查新增规则。即使首次下载失败或返回空文件，内置专项仍生效。国内直连、广告等 MRS 随远程规则集更新，首次使用需要成功加载规则集。
 - **上游删除或调整已内置的专项时，请刷新整份 YAML**，仅更新远程列表会保留旧快照。独立内联版的所有规则都随整份 YAML 刷新。
 
 ---
 
-## 本地构建与校验
+## 维护与复现
 
-使用 mihomo v1.19.36 验证。导入时请保留原始规则和 DNS 设置。
+调整专项时编辑 [policy/services/](policy/services/) 和 [policy/services.toml](policy/services.toml)，不要直接编辑 `rules/` 和 `configs/`。新服务需分配独立的匹配顺序、默认跟随关系和测试样本，复核与已有登录域、共享 CDN 和广告域的重叠。日常更新不会改写人工策略。
+
+使用 Python 3.12、PyYAML 和 [mihomo v1.19.36](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.36)。将下方路径替换为本地可执行文件。
 
 ```bash
-python3 -B scripts/build_clash.py --mihomo /path/to/mihomo --mihomo-version v1.19.36
+python3 -m pip install PyYAML
+export MIHOMO=/path/to/mihomo
+
+# 读取清单锁定的原始数据，输出到单独目录
+python3 -B scripts/build_clash.py --mihomo "$MIHOMO" --locked --out .cache/replay
+# 缓存齐全时可断网重建
+python3 -B scripts/build_clash.py --mihomo "$MIHOMO" --offline --out .cache/offline
+# 按当前策略和最新上游更新本地仓库
+python3 -B scripts/build_clash.py --mihomo "$MIHOMO"
 python3 -B -m unittest discover -s tests -v
 ```
 
-完整构建校验与上游版本信息见 [manifest.json](manifest.json)，规则来源与第三方许可声明见 [NOTICE](NOTICE) 与 [LICENSE](LICENSE)。
+锁定重建要求相同的策略、内核版本和输入哈希。若上游清理了历史提交，需保留对应的 `.cache/` 原始快照。首次运行内核配置检查还需要 GeoIP 和 ASN 数据。
+
+## 许可
+
+自有构建代码和文档采用 [MITNC-1.1](LICENSE)（[MIT + No Capture](https://github.com/the-shop/mitnc/tree/v1.1)，源码可用许可）。此前的 MIT 授权保持有效。第三方材料和含广告数据的配置分别适用 [NOTICE](NOTICE) 与 [licenses/](licenses/) 所列条款。

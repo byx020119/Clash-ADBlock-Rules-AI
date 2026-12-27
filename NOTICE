@@ -1,20 +1,18 @@
-Clash-ADBlock-Rules-AI | Synced from byx020119/Shadowrocket-ADBlock-Rules-AI@2148d21eefbaf0c744fd15e8cc551ff28dad5447
-Build and conversion scripts are MIT licensed (see LICENSE).
-Upstream notice and third-party rule licenses follow below:
+Clash-ADBlock-Rules-AI
+https://github.com/byx020119/Clash-ADBlock-Rules-AI
 
-Shadowrocket-ADBlock-Rules-AI | V2 | 2026-12-26
-Project https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI
-V1 configs/ are mirrored from the v1 branch. See its RULES_SOURCES.md.
-The build tools are MIT licensed. See LICENSE at the repository root.
-Service lists derive from the project's P0 lists at revision
-938364f28a6efa1354c8e5dd27cbb4b695e156da. See the service provenance at
-https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI/blob/938364f28a6efa1354c8e5dd27cbb4b695e156da/RULES_SOURCES.md
+Original project code and documentation are available under MITNC-1.1
+(MIT + No Capture, source-available). See LICENSE. This does not change
+earlier MIT grants or impose new terms on third-party materials.
+The initial selection logic and reviewed policy were adapted from the
+maintainer's earlier MIT release (licenses/original-mit.txt) at
+https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI/tree/2148d21eefbaf0c744fd15e8cc551ff28dad5447
+The service policies were imported from this repository's c300ad3 release.
+See SOURCES.md for service references and attribution. The build is independent.
 
-Source repositories, exact revisions, paths and digests appear in manifest.json.
-The v2fly digest covers the sorted data file names and their SHA-256 hashes.
-All other digests are computed on the original source bytes.
-
-Both bundles and the single-service Lite profiles use the following sources.
+Data sources, revisions, paths, local policy digests and outputs are recorded
+in manifest.json. The v2fly digest covers sorted data names and content digests.
+Both profiles use the following sources.
 - https://github.com/v2fly/domain-list-community (MIT, V2Ray).
   Selected product domains, category checks, regional exclusions and a Meta AI
   proxy exception from data/meta-ai, converted to routing rules.
@@ -40,9 +38,9 @@ offered under GPL-3.0, without warranty. See licenses/awa.txt and
 https://creativecommons.org/share-your-work/licensing-considerations/compatible-licenses/
 for the one-way compatibility of BY-SA 4.0 with GPLv3.
 
-The repository contains the build scripts, policies, service lists and notices.
-See README.md for reproduction using the inputs pinned in manifest.json.
-The service references are documented in RULES_SOURCES.md.
-Legacy routing.conf remains frozen on the v2 branch. Its original source,
-licenses and build inputs are available at the following revision.
-https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI/tree/938364f28a6efa1354c8e5dd27cbb4b695e156da/v2
+Generated ad lists, MRS and bundled profiles are distributed separately from
+the build code. The ad material retains the above terms. The project grants
+GPL-3.0 for its contributions to these ad-containing outputs, including any
+embedded template or policy portions needed to redistribute those outputs.
+The build scripts, input locations and corresponding text lists are provided
+in this repository. See README.md for reproduction instructions.

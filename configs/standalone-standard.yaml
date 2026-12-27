@@ -1,5 +1,5 @@
-# Clash / mihomo Routes / V2 / standard (Standalone (Inline))
-# Synced from https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI/commit/2148d21eefbaf0c744fd15e8cc551ff28dad5447
+# Clash-ADBlock-Rules-AI / standard (Standalone (Inline))
+# https://github.com/byx020119/Clash-ADBlock-Rules-AI | Sources and licenses: manifest.json, NOTICE
 # 导入后请将 proxy-providers.Airport.url 替换为你的机场 Clash 订阅链接
 # 请勿公开包含个人订阅 Token 或代理凭据的配置文件
 

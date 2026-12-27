@@ -1,11 +1,12 @@
-name: Sync Clash / mihomo rules from Shadowrocket V2
+name: Build independent Clash rules
 
 on:
   schedule:
-    - cron: '47 2 * * *' # 10:47 Asia/Shanghai (30 min after Shadowrocket V2 build)
+    - cron: '47 2 * * *' # 10:47 Asia/Shanghai
   push:
     branches: [main]
     paths:
+      - 'policy/**'
       - 'scripts/**'
       - 'tests/**'
       - '.github/workflows/sync-clash.yml'
@@ -25,7 +26,7 @@ env:
 
 jobs:
   sync:
-    if: github.actor != 'github-actions[bot]'
+    if: github.ref == 'refs/heads/main' && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -58,19 +59,30 @@ jobs:
             --mihomo "$RUNNER_TEMP/mihomo" \
             --mihomo-version "$MIHOMO_VERSION"
 
+      - name: Check locked rebuild and load all four profiles
+        run: |
+          set -euo pipefail
+          python -B scripts/build_clash.py --offline --out "$RUNNER_TEMP/replay" \
+            --mihomo "$RUNNER_TEMP/mihomo" --mihomo-version "$MIHOMO_VERSION"
+          mkdir -p "$RUNNER_TEMP/check"
+          for profile in configs/*.yaml; do
+            "$RUNNER_TEMP/mihomo" -t -d "$RUNNER_TEMP/check" -f "$PWD/$profile"
+          done
+
       - name: Run regression and YAML validation tests
         run: python -B -m unittest discover -s tests -v
 
       - name: Commit and push updated rules & configs
         run: |
           set -euo pipefail
-          git add rules/ configs/ manifest.json NOTICE README.md
+          git add rules/ configs/ manifest.json README.md
+          git diff --cached --check
           if git diff --cached --quiet; then
             echo "No changes to publish." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Sync Clash / mihomo rules from Shadowrocket V2'
+          git commit -m 'Build independent Clash rules'
           git push origin HEAD:refs/heads/main
           echo "Published Clash rules at $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
