@@ -12,6 +12,7 @@ dns:
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
   fake-ip-filter:
+    - '+.ts.net'
     - '*.lan'
     - '*.local'
     - '*.internal'
@@ -39,6 +40,8 @@ dns:
     - https://1.1.1.1/dns-query
     - https://dns.google/dns-query
   nameserver-policy:
+    '+.ts.net':
+      - tailscale://Tailscale
     'rule-set:local-domain':
       - system
     'rule-set:overseas':
@@ -4751,7 +4754,7 @@ rule-providers:
       - 'zybang.com'
 
 rules:
-  # Tailscale 内网与 MagicDNS（fake-ip 模式下这两条即可自动解析）
+  # Tailscale 内网与 MagicDNS（已配合 fake-ip-filter 与 tailscale:// 解析真实 100.x IP）
   - DOMAIN-SUFFIX,ts.net,Tailnet
   - IP-CIDR,100.64.0.0/10,Tailnet,no-resolve
 
