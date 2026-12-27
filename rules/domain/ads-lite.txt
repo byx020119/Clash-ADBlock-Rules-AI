@@ -238,9 +238,11 @@ bsrv.qq.com
 business-api.tiktok.com
 c.bidtoolads.com
 c.etoolads.cn
+c.gdt.qq.com
 c.kuaiduizuoye.com
 c.sayhi.360.cn
 c2.gdt.qq.com
+c3.gdt.qq.com
 canvas-cdn.gdt.qq.com
 catalog.fjwhcbsh.com
 cbjs.baidu.com
@@ -508,6 +510,7 @@ sdkconfig.ad.intl.xiaomi.com
 sdkconfig.ad.xiaomi.com
 sdkconfig.play.aiseet.atianqi.com
 sdkconfig.video.qq.com
+sdkg.fancyapi.com
 sdklog.zhangyuyidong.cn
 sdkreport.e.qq.com
 sdktmp.hubcloud.com.cn
@@ -520,6 +523,7 @@ securepubads.g.doubleclick.net
 service.vmos.cn
 sf16-static.i18n-pglstatp.com
 sf3-fe-tos.pglstatp-toutiao.com
+sf6-fe-tos.pglstatp-toutiao.com
 sigmob.com
 skdisplay.jd.com
 sl.hpplay.cn
@@ -530,6 +534,7 @@ ssapi.anythinktech.com
 ssp.cloooud.com
 static-s.iqiyi.com
 static.ads-twitter.com
+static.fancyapi.com
 statichf.shihuocdn.cn
 statics.woozooo.com
 stg-data.ads.heytapmobi.com
@@ -559,6 +564,7 @@ test.ad.xiaomi.com
 test.e.ad.xiaomi.com
 tk.anythinktech.com
 tk.statisticslinks.com
+tm.sigmob.cn
 tmead.y.qq.com
 tmeadcomm.y.qq.com
 tpc.googlesyndication-cn.com
@@ -581,6 +587,7 @@ usr-api.aiclk.com
 v.110route.cn
 v.adintl.cn
 v.adx.hubcloud.com.cn
+v.gdt.qq.com
 v1-ad.video.yximgs.com
 v2-ad.video.yximgs.com
 v2-api-channel-launcher.hismarttv.com
@@ -589,6 +596,7 @@ v2.reachmax.cn
 v2mi.gdt.qq.com
 v3-ad.video.yximgs.com
 v3.gdt.qq.com
+v3mi.gdt.qq.com
 vd6.l.qq.com
 vi.l.qq.com
 video-ad.sm.cn

@@ -3,10 +3,10 @@
     "mihomo": "v1.19.36"
   },
   "counts": {
-    "ads.lite": 636,
-    "ads.standard.domain": 60853,
+    "ads.lite": 644,
+    "ads.standard.domain": 61238,
     "ads.standard.ip": 108,
-    "ads.standard.total": 60961,
+    "ads.standard.total": 61346,
     "cn.total": 3763,
     "local.total": 12,
     "overseas.total": 42,
@@ -20,7 +20,7 @@
   "outputs": {
     "configs/lite.yaml": {
       "bytes": 5766,
-      "sha256": "5f307aff49d7cfe371064abe055c18441086373e72c4f3fd2e6e588887facd2e"
+      "sha256": "ddcabded7f8addc3d0d734d576c5f211458f24560a172b87bac2d96908ebe8d5"
     },
     "configs/qr/links.json": {
       "bytes": 831,
@@ -35,32 +35,32 @@
       "sha256": "5f473ec242c6667b9ea36140b197dcf9c83505cf968ec7c3eac6a5a6a8308cd4"
     },
     "configs/standalone-lite.yaml": {
-      "bytes": 122985,
-      "sha256": "a9b57b9ae0095592f96f38f1c7ae886cdebef447120a7be72e01fa6213a89cd9"
+      "bytes": 123204,
+      "sha256": "331a16d016cec260d4631ac85b0d5f82f851f6435033639834ab8481bb5ed1d6"
     },
     "configs/standalone-standard.yaml": {
-      "bytes": 1967009,
-      "sha256": "0d583abdffc3ed857479cc667c0441e0ca11f43fde827861541f8676a83ccbc4"
+      "bytes": 1979137,
+      "sha256": "5bb0c8e4faab7eea467bee968ca71b5f77ec0cc82acc4c3ee3313c90a1fe88e0"
     },
     "configs/standard.yaml": {
       "bytes": 6040,
-      "sha256": "2af9697bb9785739261499f16f36c62173e939b748e13065b61f33b8b5c9db19"
+      "sha256": "26d58816e4dbb134297a21ba43f82396ea3edb74a9d4b88f6b9a042b68b4d2f1"
     },
     "rules/domain/ads-lite.mrs": {
-      "bytes": 5711,
-      "sha256": "f65752e2dbb9d119132a233abf395111ee8bce736c0bacf81ee3f6d189f635a0"
+      "bytes": 5726,
+      "sha256": "3f33dfdf3ba053c45845fc9f9a6698a09e2f5a9cab9d39cd92089c0908917417"
     },
     "rules/domain/ads-lite.txt": {
-      "bytes": 13192,
-      "sha256": "f5e7e063be409b246eb6d7efee7fa8fd7d09e4d473e5d0ee0e069a5569cf847a"
+      "bytes": 13331,
+      "sha256": "54ae60893bda10ba1dc8016242e3009883eec856b2ae58dbcb3d95bb398f2c46"
     },
     "rules/domain/ads-standard.mrs": {
-      "bytes": 552481,
-      "sha256": "bd2f0aa9a96a21d820c41a51e226d5cc0b1f7f434836aa0db202336eaf665317"
+      "bytes": 505535,
+      "sha256": "7c5d7a7859973d25ba4f3cfd5993973001f90855330cbf29dfdabcdd020f812b"
     },
     "rules/domain/ads-standard.txt": {
-      "bytes": 1251944,
-      "sha256": "6f3c6b5751e3c9c357ecee091113ecb840af67f5354a4753588f15099e41660f"
+      "bytes": 1260222,
+      "sha256": "72de0b1720637f8f078d68e98e31d214482c4d125943c1d4e43e62c9fa56f6a9"
     },
     "rules/domain/cn.mrs": {
       "bytes": 24203,
@@ -139,8 +139,8 @@
       "awa": {
         "path": "Filters/AWAvenue-Ads-Rule-Surge-RULE-SET-Only.Ads.list",
         "repo": "TG-Twilight/AWAvenue-Ads-Rule",
-        "revision": "b70d71b65b83e0c152641bb6bb4dcf5375e286b7",
-        "sha256": "714b173245738e0451b956654bea7d95e1d06c90bcc58c8233de3e19f94603b0"
+        "revision": "affa8a51bdbddd5e5a33083bc50e4425461ff851",
+        "sha256": "44c9ca947f1f683c8b1094cbe0362bec789e88f899961487a1a358fc55b9aa9c"
       },
       "felix": {
         "path": "accelerated-domains.china.conf",
@@ -151,8 +151,8 @@
       "johnshall": {
         "path": "sr_ad_only.conf",
         "repo": "Johnshall/Shadowrocket-ADBlock-Rules-Forever",
-        "revision": "78acf970e8eb8aaa100477701660b3285f93f278",
-        "sha256": "e2e938b33803b67e03a32333afc91acf8d88282d3b1ecdbb6741704e8ec963e0"
+        "revision": "216e663f478537c6598a9c232594998089c120f5",
+        "sha256": "f1a74cdcfc39086cfa1fa942b0a0ee62320cec08e1a2bafa3b2c9023fabe7ecc"
       },
       "v2fly": {
         "path": "data/",
@@ -162,6 +162,6 @@
       }
     },
     "repo": "byx020119/Shadowrocket-ADBlock-Rules-AI",
-    "revision": "4d55c2c0d02170058ac9d27da08373a3368dbc25"
+    "revision": "c49ff374cf81eb9fbfb2e6178fc405fcde00cf21"
   }
 }

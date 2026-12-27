@@ -1,5 +1,5 @@
 # Clash / mihomo Routes / V2 / lite (Standalone (Inline))
-# Synced from https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI/commit/4d55c2c0d02170058ac9d27da08373a3368dbc25
+# Synced from https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI/commit/c49ff374cf81eb9fbfb2e6178fc405fcde00cf21
 # 导入后请将 proxy-providers.Airport.url 替换为你的机场 Clash 订阅链接
 # 请勿公开包含个人订阅 Token 或代理凭据的配置文件
 
@@ -543,9 +543,11 @@ rule-providers:
       - 'business-api.tiktok.com'
       - 'c.bidtoolads.com'
       - 'c.etoolads.cn'
+      - 'c.gdt.qq.com'
       - 'c.kuaiduizuoye.com'
       - 'c.sayhi.360.cn'
       - 'c2.gdt.qq.com'
+      - 'c3.gdt.qq.com'
       - 'canvas-cdn.gdt.qq.com'
       - 'catalog.fjwhcbsh.com'
       - 'cbjs.baidu.com'
@@ -813,6 +815,7 @@ rule-providers:
       - 'sdkconfig.ad.xiaomi.com'
       - 'sdkconfig.play.aiseet.atianqi.com'
       - 'sdkconfig.video.qq.com'
+      - 'sdkg.fancyapi.com'
       - 'sdklog.zhangyuyidong.cn'
       - 'sdkreport.e.qq.com'
       - 'sdktmp.hubcloud.com.cn'
@@ -825,6 +828,7 @@ rule-providers:
       - 'service.vmos.cn'
       - 'sf16-static.i18n-pglstatp.com'
       - 'sf3-fe-tos.pglstatp-toutiao.com'
+      - 'sf6-fe-tos.pglstatp-toutiao.com'
       - 'sigmob.com'
       - 'skdisplay.jd.com'
       - 'sl.hpplay.cn'
@@ -835,6 +839,7 @@ rule-providers:
       - 'ssp.cloooud.com'
       - 'static-s.iqiyi.com'
       - 'static.ads-twitter.com'
+      - 'static.fancyapi.com'
       - 'statichf.shihuocdn.cn'
       - 'statics.woozooo.com'
       - 'stg-data.ads.heytapmobi.com'
@@ -864,6 +869,7 @@ rule-providers:
       - 'test.e.ad.xiaomi.com'
       - 'tk.anythinktech.com'
       - 'tk.statisticslinks.com'
+      - 'tm.sigmob.cn'
       - 'tmead.y.qq.com'
       - 'tmeadcomm.y.qq.com'
       - 'tpc.googlesyndication-cn.com'
@@ -886,6 +892,7 @@ rule-providers:
       - 'v.110route.cn'
       - 'v.adintl.cn'
       - 'v.adx.hubcloud.com.cn'
+      - 'v.gdt.qq.com'
       - 'v1-ad.video.yximgs.com'
       - 'v2-ad.video.yximgs.com'
       - 'v2-api-channel-launcher.hismarttv.com'
@@ -894,6 +901,7 @@ rule-providers:
       - 'v2mi.gdt.qq.com'
       - 'v3-ad.video.yximgs.com'
       - 'v3.gdt.qq.com'
+      - 'v3mi.gdt.qq.com'
       - 'vd6.l.qq.com'
       - 'vi.l.qq.com'
       - 'video-ad.sm.cn'
