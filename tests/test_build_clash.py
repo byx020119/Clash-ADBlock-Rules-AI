@@ -389,7 +389,8 @@ class BuiltArtifactTests(unittest.TestCase):
             "standalone-standard.yaml",
         ):
             with self.subTest(config=name):
-                data = yaml.safe_load((ROOT / "configs" / name).read_text("utf-8"))
+                raw_text = (ROOT / "configs" / name).read_text("utf-8")
+                data = yaml.safe_load(raw_text)
                 self.assertEqual(data["mode"], "rule")
                 self.assertFalse(data["ipv6"])
                 self.assertEqual(
@@ -422,7 +423,8 @@ class BuiltArtifactTests(unittest.TestCase):
                 # Tailscale node & proxy groups
                 proxies_by_name = {p["name"]: p for p in data["proxies"]}
                 self.assertIn("Tailscale", proxies_by_name)
-                self.assertEqual(proxies_by_name["Tailscale"]["dialer-proxy"], "日常代理")
+                self.assertNotIn("dialer-proxy", proxies_by_name["Tailscale"])
+                self.assertIn("# dialer-proxy: 日常代理", raw_text)
                 groups_by_name = {g["name"]: g for g in data["proxy-groups"]}
                 for expected in (
                     "日常代理",
