@@ -26,14 +26,14 @@
 **Standard 标准版**
 <!--raw:standard-url-->
 ```text
-configs/standard.yaml
+https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml
 ```
 <!--/raw:standard-url-->
 
 **Lite 轻量版**
 <!--raw:lite-url-->
 ```text
-configs/lite.yaml
+https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml
 ```
 <!--/raw:lite-url-->
 
@@ -42,14 +42,14 @@ configs/lite.yaml
 **Standard 标准版**
 <!--raw:standard-install-->
 ```text
-configs/standard.yaml
+clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Fstandard.yaml
 ```
 <!--/raw:standard-install-->
 
 **Lite 轻量版**
 <!--raw:lite-install-->
 ```text
-configs/lite.yaml
+clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Flite.yaml
 ```
 <!--/raw:lite-install-->
 
