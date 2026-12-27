@@ -39,6 +39,7 @@ class NodeBindingTests(unittest.TestCase):
             config = {
                 "external-controller-unix": str(sock),
                 "profile": source["profile"],
+                "proxies": source["proxies"],
                 "proxy-groups": source["proxy-groups"],
                 "rules": ["MATCH,日常代理"],
             }
@@ -71,10 +72,10 @@ class NodeBindingTests(unittest.TestCase):
                         break
                     time.sleep(0.05)
                 self.assertIsNone(proc.poll())
-                self.assertEqual(
-                    api("proxies")["proxies"]["日常代理"]["all"], ["REJECT"]
-                )
-
+                initial = api("proxies")["proxies"]
+                self.assertEqual(initial["日常代理"]["all"], ["REJECT"])
+                self.assertEqual(initial["Tailnet"]["now"], "Tailscale")
+                self.assertEqual(initial["Tailscale"]["type"].lower(), "tailscale")
                 names = [f"Test-{i}" for i in range(len(groups))]
                 nodes = [
                     dict(name=name, type="http", server="127.0.0.1", port=10000 + i)
@@ -82,7 +83,7 @@ class NodeBindingTests(unittest.TestCase):
                 ]
                 nodes.append(dict(name="NotAnExit", type="direct"))
                 local = dict(name="Local", type="http", server="127.0.0.1", port=11000)
-                config["proxies"] = [local, dict(local, name="Tailscale")]
+                config["proxies"].append(local)
                 config["proxy-providers"] = {
                     "TestSource": {"type": "inline", "payload": nodes}
                 }

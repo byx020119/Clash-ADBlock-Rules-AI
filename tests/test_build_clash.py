@@ -277,7 +277,14 @@ class BuiltArtifactTests(unittest.TestCase):
                 self.assertEqual(data["mode"], "rule")
                 self.assertFalse(data["ipv6"])
                 self.assertNotIn("proxy-providers", data)
-                self.assertNotIn("proxies", data)
+                self.assertEqual(data["proxies"], [{
+                    "name": "Tailscale",
+                    "type": "tailscale",
+                    "hostname": "clash-device",
+                    "udp": True,
+                    "accept-routes": True,
+                    "ephemeral": False,
+                }])
                 self.assertNotIn("your-clash-subscription", raw_text)
                 self.assertTrue(data["profile"]["store-selected"])
 

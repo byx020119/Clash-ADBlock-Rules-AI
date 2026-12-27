@@ -1,7 +1,7 @@
 # Clash-ADBlock-Rules-AI / lite (Standalone (Inline))
 # https://github.com/byx020119/Clash-ADBlock-Rules-AI | Sources and licenses: manifest.json, NOTICE
-# 在 Clash 节点库添加节点来源，创建配置时同时选择来源和本规则方案。
-# 节点与订阅由客户端管理。没有可用节点时，日常代理和专项拒绝连接。
+# 按原始配置导入后，在客户端勾选独立的机场节点来源。
+# 只内置 Tailscale。未绑定机场或自建出口时，日常代理和专项拒绝连接。
 
 mode: rule
 profile:
@@ -69,6 +69,15 @@ dns:
       - 'https://dns.alidns.com/dns-query#DIRECT'
       - 'https://doh.pub/dns-query#DIRECT'
 
+proxies:
+  # 固定名称供 MagicDNS 引用。首次使用时在本机登录，勿把密钥写入订阅。
+  - name: Tailscale
+    type: tailscale
+    hostname: clash-device
+    udp: true
+    accept-routes: true
+    ephemeral: false
+
 proxy-groups:
   - name: 日常代理
     type: select
@@ -127,7 +136,7 @@ proxy-groups:
       - 日常代理
       - Claude专用
 
-  # 可选的 Tailscale 节点由节点库提供。没有该节点时默认拒绝，可手动选择直连。
+  # 优先选择内置节点。若客户端仅提取规则且未绑定节点，保留拒绝和直连选项。
   - name: Tailnet
     type: select
     include-all: true
