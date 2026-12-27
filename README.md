@@ -8,7 +8,7 @@
 
 **按应用选择出口，专项 DNS 跟随对应策略组**
 
-[扫码导入](#扫码导入推荐远程-mrs-热更新版) · [选择节点](#五个专项怎么选节点) · [单独订阅规则](#规则集清单支持单独引用) · [分流与 DNS](#分流顺序与-dns-设计) · [架构与上游](#架构与上游) · [致谢](#致谢)
+[扫码导入](#扫码导入推荐远程-mrs-热更新版) · [选择节点](#五个专项怎么选节点) · [单独订阅规则](#规则集清单支持单独引用) · [分流与 DNS](#分流顺序与-dns-设计) · [架构与上游](#架构与上游) · [规则来源](SOURCES.md) · [致谢](#致谢)
 
 </div>
 
@@ -106,7 +106,7 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
 
 **Siri** 的共用请求走基础组。只用一个出口时，调整基础组即可。扩展组只处理三代新增的请求，无法按设备代际拆分共用域名。
 
-**Telegram 推送** 匹配 Apple 推送服务（APNs），也可能影响其他 App 的苹果推送。聊天与媒体仍按常规规则分流。
+**Telegram 推送** 匹配 [Apple 推送服务（APNs）的域名和网段](https://support.apple.com/en-us/102266)，也可能影响其他 App 的苹果推送。聊天与媒体仍按常规规则分流。
 
 > [!TIP]
 > 初次导入或切换出口后，在 **更多 → DNS → DNS 查询** 清空 DNS 和 Fake-IP 缓存，再重新连接。打开应用后，对照上表在连接日志里核实策略组和实际节点。
@@ -204,7 +204,7 @@ Standard 共 **<!--count:ads.standard.total-->61,346 条广告规则**。海外�
 
 **五个专项** → Tailnet → 本地与私网 → 广告 → 海外例外 → 国内白名单 → `GEOIP,CN` → **日常代理**
 
-- **专项优先**。每组使用自己的策略访问 Cloudflare 和 Google DoH。构建时从三代完整列表中减去二代基础规则，自动生成扩展列表。业务和 DNS 都先匹配扩展再匹配基础，例如 `apple-relay.akamaized.net` 优先命中扩展组，避免基础组的 `apple-relay` 关键词抢先匹配。
+- **专项优先**。每组使用自己的策略访问 Cloudflare 和 Google DoH。Siri 基础和扩展清单分别维护。业务和 DNS 都先匹配扩展再匹配基础，例如 `apple-relay.akamaized.net` 优先命中扩展组，避免基础组的 `apple-relay` 关键词抢先匹配。
 - **常规分流**。国内白名单直连并使用阿里和腾讯 DoH。海外例外和未分类域名使用日常代理查询 Cloudflare 和 Google DoH，未分类目标命中 GEOIP CN 时业务直连。局域网域名和 Tailscale 分别保留系统解析与 MagicDNS。
 - **失效保护**。没有可用订阅缓存且节点组为空时，日常代理和专项拒绝连接。若所选节点不支持 UDP，专项拒绝该数据包，防止继续匹配国内直连或其他出口。支持 TCP 回退的应用可以重新发起 TCP 连接。订阅中的直连类型已过滤。
 - **选组与缓存**。需要固定出口时请手动选定稳定节点，切换后重连并清理缓存。策略组相同无法保证轮换节点的公网 IP 固定。Fake-IP 下部分域名由代理远端解析，应用自带的加密 DNS 和未识别的裸 IP 也可能绕过域名策略。
@@ -221,7 +221,7 @@ Standard 共 **<!--count:ads.standard.total-->61,346 条广告规则**。海外�
 | [AWAvenue](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) 与 [anti-AD](https://github.com/privacy-protection-tools/anti-AD) | 只选 AWAvenue 精确主机，经专项排除和 anti-AD 后缀确认后进入 Lite |
 | [Johnshall](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/tree/release) | Standard 只读取纯广告文件中的后缀和 IPv4，再补上 Lite 中尚未覆盖的精确主机 |
 
-[上游对比、样本数据与专项来源](SOURCES.md) · [本地例外](policy/routes.toml) · [构建输入和哈希](manifest.json)
+[AI 专项规则来源](SOURCES.md) · [本地例外](policy/routes.toml) · [构建输入和哈希](manifest.json)
 
 ## 更新方式
 
@@ -281,4 +281,4 @@ python3 -B -m unittest discover -s tests -v
 - **Siri / Apple Intelligence** · [BrownieCoder/SiriAI-RouteKit](https://github.com/BrownieCoder/SiriAI-RouteKit)、[ma-wenqian/ai-proxy-rules](https://github.com/ma-wenqian/ai-proxy-rules)、[iab0x00/ProxyRules](https://github.com/iab0x00/ProxyRules)、[LingJingMaster/Shadowrocket-Rules](https://github.com/LingJingMaster/Shadowrocket-Rules)、[Accademia/Additional_Rule_For_Clash](https://github.com/Accademia/Additional_Rule_For_Clash)、[blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)、[Hawaiine/mihomo-rules](https://github.com/Hawaiine/mihomo-rules)
 - **规则对比与筛选思路** · [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)、[Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules)、[AdAway/adaway.github.io](https://github.com/AdAway/adaway.github.io)、[SukkaW/Surge](https://github.com/SukkaW/Surge)
 
-Claude、Telegram 推送等专项的官方文档与社区资料见 [SOURCES.md](SOURCES.md#人工专项与边界)。上游版本、文件哈希与第三方许可见 [manifest.json](manifest.json) 和 [NOTICE](NOTICE)。
+Claude、Meta Muse 和 Siri 的官方资料、社区参考与取舍见 [AI 专项规则来源](SOURCES.md)。上游版本、文件哈希与第三方许可见 [manifest.json](manifest.json) 和 [NOTICE](NOTICE)。
