@@ -393,21 +393,24 @@ class BuiltArtifactTests(unittest.TestCase):
         def service(key):
             return set((ROOT / f"rules/p0/{key}.list").read_text("utf-8").splitlines())
 
-        self.assertLessEqual(service("siri2"), service("siri3"))
+        self.assertEqual(
+            {f.stem for f in (ROOT / "rules/p0").glob("*.list")},
+            {"all", "claude", "muse", "siri2", "siri3-extra", "telegram"},
+        )
         self.assertIn("DOMAIN,guzzoni.apple.com", service("siri2"))
-        self.assertIn("DOMAIN,seed.siri.apple.com", service("siri3"))
         self.assertIn("DOMAIN,auth.meta.com", service("muse"))
         self.assertIn("DOMAIN-SUFFIX,push.apple.com", service("telegram"))
         self.assertIn("DOMAIN,api.anthropic.com", claude_lines)
         self.assertEqual(service("all"), set.union(*(service(k) for k, _ in bc.P0_ROUTES)))
         self.assertEqual(self.manifest["counts"]["p0.total"], len(service("all")))
 
-    def test_siri_extension_preserves_full_list_and_match_precedence(self) -> None:
+    def test_siri_groups_partition_shared_and_extension_rules(self) -> None:
         def read(key):
             return (ROOT / f"rules/p0/{key}.list").read_text("utf-8").splitlines()
 
-        base, full, extra = read("siri2"), read("siri3"), read("siri3-extra")
-        self.assertEqual(extra, [item for item in full if item not in base])
+        base, extra = read("siri2"), read("siri3-extra")
+        self.assertTrue(set(base).isdisjoint(extra))
+        self.assertEqual(len(base), self.manifest["counts"]["p0.siri2"])
         self.assertEqual(len(extra), self.manifest["counts"]["p0.siri3.extra"])
         self.assertIn("DOMAIN,guzzoni.apple.com", base)
         self.assertIn("DOMAIN,seed.siri.apple.com", extra)

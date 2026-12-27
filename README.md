@@ -10,9 +10,6 @@
 
 ## 扫码导入（推荐远程 MRS 热更新版）
 
-> [!IMPORTANT]
-> **已在使用旧版的用户，请先备份个人订阅地址和本地修改，再更新整份 YAML 或重新扫码。** 单独刷新规则集无法更新 DNS、策略组和专项保护。导入后检查 `Airport` 地址与各组选项，重连并清空 DNS 和 Fake-IP 缓存。以下行为使用 mihomo v1.19.36 验证，客户端需保留原始规则和 DNS 设置。
-
 首次使用建议选择 **Standard**。用 iPhone 相机扫码，或在 **Clash（`clash.md`）→ 配置 → 右上角 ＋ → 扫二维码** 中扫描下方二维码，弹窗确认添加即可（二维码内置 `clash://install-config?rules=original&url=...`）。
 
 | **Standard 标准版（推荐）** | **Lite 轻量版** |
@@ -84,19 +81,17 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
 
 - **Siri 共用一个出口**。为 `Siri 2 基础` 选择节点，保留 `Siri 3 扩展` 的默认跟随即可。要让三代新增请求单独走另一个节点，只需调整扩展组。两代共用的服务仍走基础组，域名规则无法区分使用同一地址的设备代际。
 - **Telegram 推送**。此组匹配 Apple 推送服务（APNs）。其他 App 的苹果推送也可能受影响，Telegram 聊天和媒体流量仍按常规规则分流。
-- **从旧版升级**。更新整份 YAML 后，原 `Siri与推送` 的选择不会自动分配到三个新组。要复用旧出口，可让基础组与推送组选择原节点或 `Claude专用`，扩展组保持跟随基础组。
 
 ## 规则集清单（支持单独引用）
 
-已有自用 Clash / mihomo 配置的用户，可直接点开下表任意文件复制 **Raw** 直链，通过 `rule-providers` 按需订阅（均每日随 [同步工作流](.github/workflows/sync-clash.yml) 自动更新）：
+已有自用配置时，可复制下表文件的 **Raw** 直链，通过 `rule-providers` 按需订阅。手动配置三代 Siri 时请同时引用基础和扩展两份规则，并将扩展排在基础之前。
 
 | 规则集 | 用途 | 规则数 | Behavior / Format | 产物路径 |
 | :--- | :--- | ---: | :--- | :--- |
 | **Claude / Claude Code** | Anthropic、登录认证、KYC、API 与开发工具 | <!--count:p0.claude-->60 | `classical` / `text` | [`rules/p0/claude.list`](rules/p0/claude.list) |
 | **Meta Muse** | Muse、Meta AI、账号与相关后端 | <!--count:p0.muse-->33 | `classical` / `text` | [`rules/p0/muse.list`](rules/p0/muse.list) |
 | **Siri 2 基础** | 两代共用的 Siri、Apple Intelligence 与 PCC 接入点 | <!--count:p0.siri2-->21 | `classical` / `text` | [`rules/p0/siri2.list`](rules/p0/siri2.list) |
-| **Siri 3 扩展** | 三代新增规则，手动引用时请排在基础组之前 | <!--count:p0.siri3.extra-->11 | `classical` / `text` | [`rules/p0/siri3-extra.list`](rules/p0/siri3-extra.list) |
-| **Siri 3 完整版（兼容原链接）** | 两代共用一个策略时可单独引用，包含基础和扩展 | <!--count:p0.siri3-->32 | `classical` / `text` | [`rules/p0/siri3.list`](rules/p0/siri3.list) |
+| **Siri 3 扩展** | 三代新增的 Siri AI 接入点 | <!--count:p0.siri3.extra-->11 | `classical` / `text` | [`rules/p0/siri3-extra.list`](rules/p0/siri3-extra.list) |
 | **Telegram 推送** | Apple APNs 域名与网段 | <!--count:p0.telegram-->10 | `classical` / `text` | [`rules/p0/telegram.list`](rules/p0/telegram.list) |
 | **专项去重合集（P0）** | 五项合并去重，适用于只需一个出口的配置 | <!--count:p0.total-->135 | `classical` / `text` | [`rules/p0/all.list`](rules/p0/all.list) |
 | **国内业务直连** | `felixonmars` + `v2fly` 双源核验、精准根域与苹果基础直连 | <!--count:cn.total-->3,763 | `domain` / `mrs` | [`rules/domain/cn.mrs`](rules/domain/cn.mrs) · [`cn.txt`](rules/domain/cn.txt) |
@@ -151,6 +146,8 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
 ---
 
 ## 本地构建与校验
+
+使用 mihomo v1.19.36 验证。导入时请保留原始规则和 DNS 设置。
 
 ```bash
 python3 -B scripts/build_clash.py --mihomo /path/to/mihomo --mihomo-version v1.19.36

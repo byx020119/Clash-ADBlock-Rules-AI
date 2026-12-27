@@ -601,10 +601,11 @@ def build(
         name: normalize_p0_list(blobs[f"lists/{name}.list"].decode("utf-8"))
         for name in P0_NAMES
     }
-    # Keep siri3.list complete for existing standalone subscribers.
+    # Upstream Siri 3 includes the shared base. Publish only the extension here.
     base = set(p0["siri2"])
-    check(base <= set(p0["siri3"]), "siri3 must include siri2")
-    p0["siri3-extra"] = [rule for rule in p0["siri3"] if rule not in base]
+    siri3_full = p0.pop("siri3")
+    check(base <= set(siri3_full), "siri3 must include siri2")
+    p0["siri3-extra"] = [rule for rule in siri3_full if rule not in base]
     check(p0["siri3-extra"], "empty Siri 3 extension")
     combined_p0 = list(dict.fromkeys(rule for key, _ in P0_ROUTES for rule in p0[key]))
     check(
@@ -704,7 +705,6 @@ def build(
         "p0.claude": len(p0["claude"]),
         "p0.muse": len(p0["muse"]),
         "p0.siri2": len(p0["siri2"]),
-        "p0.siri3": len(p0["siri3"]),
         "p0.siri3.extra": len(p0["siri3-extra"]),
         "p0.telegram": len(p0["telegram"]),
         "local.total": len(local_domains) + len(local_ips),

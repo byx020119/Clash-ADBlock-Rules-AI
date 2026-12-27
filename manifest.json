@@ -13,7 +13,6 @@
     "p0.claude": 60,
     "p0.muse": 33,
     "p0.siri2": 21,
-    "p0.siri3": 32,
     "p0.siri3.extra": 11,
     "p0.telegram": 10,
     "p0.total": 135
@@ -122,10 +121,6 @@
     "rules/p0/siri3-extra.list": {
       "bytes": 337,
       "sha256": "83b32ee489c8a7564cddc2eed53a6140f4a6e36530adb4e31dbf55151deb25a7"
-    },
-    "rules/p0/siri3.list": {
-      "bytes": 1019,
-      "sha256": "df3c8b6a723289f61e717c763319c5cfa644ddea6ab4390eaf8a3b020af7a066"
     },
     "rules/p0/telegram.list": {
       "bytes": 351,
