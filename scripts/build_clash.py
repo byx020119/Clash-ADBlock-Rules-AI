@@ -10,7 +10,6 @@ import re
 import subprocess
 import tempfile
 import shutil
-from urllib.parse import quote
 
 from qr_gen import encode_qr, render_png
 from selection import (
@@ -27,7 +26,14 @@ from sources import check, digest, load
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_REPO = "byx020119/Clash-ADBlock-Rules-AI"
 TARGET_BRANCH = "main"
-PLACEHOLDER_SUBSCRIPTION_URL = "https://example.com/your-clash-subscription"
+# Group filters use the runtime adapter type (e.g. RejectDrop), not just YAML names.
+NODE_SELECTION = [
+    "    type: select",
+    "    include-all: true",
+    "    exclude-type: 'direct|dns|pass|passrule|rematch|compatible|reject|rejectdrop|reject-drop|tailscale'",
+    "    exclude-filter: '(?i)^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|Tailscale)$'",
+    "    empty-fallback: REJECT",
+]
 TAILNET_RULES = (
     "DOMAIN-SUFFIX,ts.net,Tailnet",
     "IP-CIDR,100.64.0.0/10,Tailnet,no-resolve",
@@ -38,6 +44,13 @@ FALLBACK_RULES = ("GEOIP,CN,DIRECT", "MATCH,日常代理", "MATCH,REJECT")
 def yaml_quote(item: str) -> str:
     escaped = item.replace("'", "''")
     return f"'{escaped}'"
+
+
+def snapshot_key(name: str, items: list[str]) -> str:
+    # Clash's rule library can retain the previous inline provider during refresh.
+    # A changed payload needs a new key. Group names and live URLs stay stable.
+    tag = digest("\n".join(items).encode())[:12]
+    return f"{name}-{tag}"
 
 
 def render_inline_provider(name: str, behavior: str, items: list[str]) -> list[str]:
@@ -62,10 +75,6 @@ def render_http_provider(name: str, behavior: str, fmt: str, url: str) -> list[s
     ]
 
 
-def clash_install_url(config_url: str) -> str:
-    return f"clash://install-config?rules=original&url={quote(config_url, safe='')}"
-
-
 def overseas_doh(group: str, indent: int) -> list[str]:
     return [
         " " * indent + "- " + yaml_quote(f"https://{host}/dns-query#{group}")
@@ -75,19 +84,16 @@ def overseas_doh(group: str, indent: int) -> list[str]:
 
 def render_p0_groups() -> list[str]:
     lines = []
-    for service, (group, options) in P0_GROUPS.items():
+    for group, options in P0_GROUPS.values():
         lines.extend(
             [
                 f"  - name: {group}",
-                "    type: select",
-                "    empty-fallback: REJECT",
+                *NODE_SELECTION,
                 "    proxies:",
             ]
         )
         lines.extend(f"      - {option}" for option in options)
-        if service == "claude":
-            lines.append("      # - 美国纯净家宽")
-        lines.extend(["    use:", "      - Airport", ""])
+        lines.append("")
     return lines
 
 
@@ -110,8 +116,8 @@ def render_config(
     p0_providers = []
     for service, group in P0_ROUTES:
         name = f"p0-{service}"
-        names = [name]
-        p0_providers.extend(render_inline_provider(name, "classical", p0[service]))
+        names = [snapshot_key(name, p0[service])]
+        p0_providers.extend(render_inline_provider(names[0], "classical", p0[service]))
         if not standalone:
             names.append(f"{name}-live")
             p0_providers.extend(
@@ -129,13 +135,35 @@ def render_config(
             # mihomo skips an outbound without UDP support. Never continue to CN/GEOIP.
             p0_rules.append(f"  - RULE-SET,{provider},REJECT")
 
+    providers = p0_providers
+
+    def add_set(name: str, behavior: str, filename: str) -> str:
+        items = (domains if behavior == "domain" else ipcidrs)[filename]
+        if standalone:
+            key = snapshot_key(name, items)
+            providers.extend(render_inline_provider(key, behavior, items))
+            return key
+        url = f"{raw_base}/rules/{behavior}/{filename}.mrs"
+        providers.extend(render_http_provider(name, behavior, "mrs", url))
+        return name
+
+    local = add_set("local-domain", "domain", "local")
+    local_ip = add_set("local-ip", "ipcidr", "local")
+    ad_domain_key = add_set(f"ads-{profile}", "domain", f"ads-{profile}")
+    if profile == "standard":
+        ad_ip = add_set("ads-standard-ip", "ipcidr", "ads-standard-ip")
+    overseas = add_set("overseas", "domain", "overseas")
+    domestic = add_set("cn-direct", "domain", "cn")
+
     header = [
         f"# Clash-ADBlock-Rules-AI / {profile} ({mode_label})",
         f"# https://github.com/{TARGET_REPO} | Sources and licenses: manifest.json, NOTICE",
-        "# 导入后请将 proxy-providers.Airport.url 替换为你的机场 Clash 订阅链接",
-        "# 请勿公开包含个人订阅 Token 或代理凭据的配置文件",
+        "# 在 Clash 节点库添加节点来源，创建配置时同时选择来源和本规则方案。",
+        "# 节点与订阅由客户端管理。没有可用节点时，日常代理和专项拒绝连接。",
         "",
         "mode: rule",
+        "profile:",
+        "  store-selected: true",
         "ipv6: false",
         "",
         "dns:",
@@ -175,63 +203,27 @@ def render_config(
         *p0_dns,
         "    '+.ts.net':",
         "      - tailscale://Tailscale",
-        "    'rule-set:local-domain':",
+        f"    'rule-set:{local}':",
         "      - system",
-        "    'rule-set:overseas':",
+        f"    'rule-set:{overseas}':",
         *overseas_doh(DAILY, 6),
-        "    'rule-set:cn-direct':",
+        f"    'rule-set:{domestic}':",
         "      - 'https://dns.alidns.com/dns-query#DIRECT'",
         "      - 'https://doh.pub/dns-query#DIRECT'",
         "",
-        "proxy-providers:",
-        "  Airport:",
-        "    type: http",
-        "    # 首次拉取订阅不能依赖尚未加载的节点",
-        "    proxy: DIRECT",
-        "    exclude-type: 'direct|dns|pass|compatible|reject|reject-drop'",
-        "    # 将下方示例链接替换为你自己的机场 Clash 订阅链接",
-        f"    url: '{PLACEHOLDER_SUBSCRIPTION_URL}'",
-        "    interval: 86400",
-        "    health-check:",
-        "      enable: true",
-        "      url: https://www.gstatic.com/generate_204",
-        "      interval: 600",
-        "",
-        "proxies:",
-        "  - name: Tailscale",
-        "    type: tailscale",
-        "    hostname: my-iphone",
-        "    # Auth Key 登录（全版本通用）：前往 Tailscale 后台 Settings -> Keys 生成密钥后取消下方注释填入",
-        "    # auth-key: 'tskey-auth-xxxxxxxxxxxx'",
-        "    # 默认直连；若所在网络直连控制服务器或 DERP 中继受阻，可取消下方注释借主力代理握手",
-        "    # dialer-proxy: 日常代理",
-        "    udp: true",
-        "    accept-routes: true",
-        "    # 仅偶尔访问内网时可取消下方注释，闲置 5 分钟自动断开省电（clash.md >= 1.0.23）",
-        "    # idle-session-timeout: 300",
-        "",
-        "  # 如需给 Claude / Muse 叠加静态家宽落地（链式代理），取消注释并按实际参数填写：",
-        "  # - name: 美国纯净家宽",
-        "  #   type: socks5",
-        "  #   server: 1.2.3.4",
-        "  #   port: 1080",
-        "  #   username: your_user",
-        "  #   password: your_password",
-        "  #   udp: true",
-        "  #   dialer-proxy: 日常代理",
-        "",
         "proxy-groups:",
         "  - name: 日常代理",
-        "    type: select",
-        "    empty-fallback: REJECT",
-        "    use:",
-        "      - Airport",
+        *NODE_SELECTION,
         "",
         *render_p0_groups(),
+        "  # 可选的 Tailscale 节点由节点库提供。没有该节点时默认拒绝，可手动选择直连。",
         "  - name: Tailnet",
         "    type: select",
+        "    include-all: true",
+        "    filter: '^Tailscale$'",
+        "    default-selected: Tailscale",
         "    proxies:",
-        "      - Tailscale",
+        "      - REJECT",
         "      - DIRECT",
         "",
         "  - name: 广告拦截",
@@ -243,66 +235,6 @@ def render_config(
         "rule-providers:",
     ]
 
-    providers: list[str] = p0_providers
-    ad_domain_key = "ads-standard" if profile == "standard" else "ads-lite"
-
-    if standalone:
-        providers.extend(
-            render_inline_provider("local-domain", "domain", domains["local"])
-        )
-        providers.extend(render_inline_provider("local-ip", "ipcidr", ipcidrs["local"]))
-        providers.extend(
-            render_inline_provider(ad_domain_key, "domain", domains[ad_domain_key])
-        )
-        if profile == "standard":
-            providers.extend(
-                render_inline_provider(
-                    "ads-standard-ip", "ipcidr", ipcidrs["ads-standard-ip"]
-                )
-            )
-        providers.extend(
-            render_inline_provider("overseas", "domain", domains["overseas"])
-        )
-        providers.extend(render_inline_provider("cn-direct", "domain", domains["cn"]))
-    else:
-        providers.extend(
-            render_http_provider(
-                "local-domain", "domain", "mrs", f"{raw_base}/rules/domain/local.mrs"
-            )
-        )
-        providers.extend(
-            render_http_provider(
-                "local-ip", "ipcidr", "mrs", f"{raw_base}/rules/ipcidr/local.mrs"
-            )
-        )
-        providers.extend(
-            render_http_provider(
-                ad_domain_key,
-                "domain",
-                "mrs",
-                f"{raw_base}/rules/domain/{ad_domain_key}.mrs",
-            )
-        )
-        if profile == "standard":
-            providers.extend(
-                render_http_provider(
-                    "ads-standard-ip",
-                    "ipcidr",
-                    "mrs",
-                    f"{raw_base}/rules/ipcidr/ads-standard-ip.mrs",
-                )
-            )
-        providers.extend(
-            render_http_provider(
-                "overseas", "domain", "mrs", f"{raw_base}/rules/domain/overseas.mrs"
-            )
-        )
-        providers.extend(
-            render_http_provider(
-                "cn-direct", "domain", "mrs", f"{raw_base}/rules/domain/cn.mrs"
-            )
-        )
-
     rule_lines = [
         "",
         "rules:",
@@ -313,24 +245,24 @@ def render_config(
         *(f"  - {rule}" for rule in TAILNET_RULES),
         "",
         "  # 本地与私网直连",
-        "  - RULE-SET,local-domain,DIRECT",
-        "  - RULE-SET,local-ip,DIRECT,no-resolve",
+        f"  - RULE-SET,{local},DIRECT",
+        f"  - RULE-SET,{local_ip},DIRECT,no-resolve",
         "",
         "  # 广告拦截",
         f"  - RULE-SET,{ad_domain_key},广告拦截",
     ]
     if profile == "standard":
-        rule_lines.append("  - RULE-SET,ads-standard-ip,广告拦截,no-resolve")
+        rule_lines.append(f"  - RULE-SET,{ad_ip},广告拦截,no-resolve")
 
     rule_lines.extend(
         [
             "",
             "  # 海外例外（优先于国内白名单）",
-            "  - RULE-SET,overseas,日常代理",
-            "  - RULE-SET,overseas,REJECT",
+            f"  - RULE-SET,{overseas},日常代理",
+            f"  - RULE-SET,{overseas},REJECT",
             "",
             "  # 双源核验国内业务直连（含精准根域、媒体 CDN 与苹果国内基础服务）",
-            "  - RULE-SET,cn-direct,DIRECT",
+            f"  - RULE-SET,{domestic},DIRECT",
             "",
             "  # 兜底",
             *(f"  - {rule}" for rule in FALLBACK_RULES),
@@ -371,14 +303,13 @@ def build_qr_codes(out_dir: Path) -> dict[str, dict[str, object]]:
     links: dict[str, dict[str, object]] = {}
     for name in ("standard", "lite"):
         url = f"{raw_base}/configs/{name}.yaml"
-        payload = clash_install_url(url)
-        version, matrix = encode_qr(payload)
+        version, matrix = encode_qr(url)
         png = render_png(matrix, scale=6, border=4)
         qr_path = out_dir / "configs" / "qr" / f"{name}.png"
         write_bytes(qr_path, png)
         links[name] = {
             "url": url,
-            "payload": payload,
+            "payload": url,
             "qr_version": version,
             "modules": len(matrix),
             "sha256": digest(png),
@@ -408,8 +339,6 @@ def update_readme_markers(
     replacements = {
         "standard-url": str(qr_links["standard"]["url"]),
         "lite-url": str(qr_links["lite"]["url"]),
-        "standard-install": str(qr_links["standard"]["payload"]),
-        "lite-install": str(qr_links["lite"]["payload"]),
     }
 
     def repl_raw(match: re.Match[str]) -> str:
@@ -467,7 +396,7 @@ def generate(out_dir, inputs, p0, domains, ipcidrs, stats, mihomo_bin, mihomo_ve
         )
         write_text(out_dir / "configs" / filename, content)
 
-    # Generate clash:// QR codes for Standard & Lite
+    # Encode the rule source URL; an install-config link forces a full profile.
     qr_links = build_qr_codes(out_dir)
 
     counts = {

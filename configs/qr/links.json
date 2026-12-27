@@ -1,16 +1,16 @@
 {
   "lite": {
-    "modules": 49,
-    "payload": "clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Flite.yaml",
-    "qr_version": 8,
-    "sha256": "3da040b03e0b7401fd1891a3fb1d338d41df1405d2c20f2611973d0e228d7c92",
+    "modules": 41,
+    "payload": "https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml",
+    "qr_version": 6,
+    "sha256": "f7949d7dab623afcf596312cf2df781d19e5ee6dc4de14dcc1e9b0d152a07ce8",
     "url": "https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml"
   },
   "standard": {
-    "modules": 49,
-    "payload": "clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Fstandard.yaml",
-    "qr_version": 8,
-    "sha256": "5f473ec242c6667b9ea36140b197dcf9c83505cf968ec7c3eac6a5a6a8308cd4",
+    "modules": 41,
+    "payload": "https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml",
+    "qr_version": 6,
+    "sha256": "10a2aecb037ab6c3efb63fadd3b4bc62012cd42daa9524e66a28ad8b849af74f",
     "url": "https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml"
   }
 }

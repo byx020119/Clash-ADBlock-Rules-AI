@@ -1,5 +1,5 @@
 # 表格顺序决定面板顺序。较小的 priority 先匹配，业务与 DNS 共用。
-# 每组还会列出 Airport 的节点。follow 的第一项是首次加载的默认选择。
+# 每组还会列出客户端绑定的代理节点。follow 的第一项是首次加载的默认选择。
 [claude]
 name = "Claude专用"
 priority = 10

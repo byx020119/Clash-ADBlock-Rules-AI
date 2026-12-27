@@ -55,32 +55,32 @@
   },
   "outputs": {
     "configs/lite.yaml": {
-      "bytes": 13857,
-      "sha256": "58d996cff685cbf1b85d62ef5d516f899cbab10a9467406ff8c3e38192563564"
+      "bytes": 14114,
+      "sha256": "9c693545b6cd1bd8e33d492e328c0947b0e4f228dd69aa647cb473bce1eb44e8"
     },
     "configs/qr/links.json": {
-      "bytes": 831,
-      "sha256": "d3f076fa383ccd6e0378d1d2174bcbd032a23a1822a778f120dc9186afe1fb6c"
+      "bytes": 715,
+      "sha256": "d4d0c205738b883f4ad43db8dc706a0479ea0301146ed98855feb44b611267dd"
     },
     "configs/qr/lite.png": {
-      "bytes": 1344,
-      "sha256": "3da040b03e0b7401fd1891a3fb1d338d41df1405d2c20f2611973d0e228d7c92"
+      "bytes": 1001,
+      "sha256": "f7949d7dab623afcf596312cf2df781d19e5ee6dc4de14dcc1e9b0d152a07ce8"
     },
     "configs/qr/standard.png": {
-      "bytes": 1347,
-      "sha256": "5f473ec242c6667b9ea36140b197dcf9c83505cf968ec7c3eac6a5a6a8308cd4"
+      "bytes": 1011,
+      "sha256": "10a2aecb037ab6c3efb63fadd3b4bc62012cd42daa9524e66a28ad8b849af74f"
     },
     "configs/standalone-lite.yaml": {
-      "bytes": 124915,
-      "sha256": "cf0172bb6239e295dd67b43d16532b64bf44a27c71db5516c90ff76ce39416db"
+      "bytes": 125354,
+      "sha256": "a10117e5924d5f9e6ff7440afe75f87973342d09be845edda6ef11cde30e38aa"
     },
     "configs/standalone-standard.yaml": {
-      "bytes": 1980848,
-      "sha256": "6be5fccaa8f5bfb73281d5c9ae6598ba1212672cd0ceca53281f85a3d25e90c7"
+      "bytes": 1981313,
+      "sha256": "e1b7b12a6e87c5cf5911a7aaa4f658c1435c67a0b773314e659730deed33de48"
     },
     "configs/standard.yaml": {
-      "bytes": 14131,
-      "sha256": "20206e002770a3b7962908354ab89d235beeb618a85d820ad10fa62925544689"
+      "bytes": 14388,
+      "sha256": "97205ec196c89861610707a298f0ca7de58f5bbd95cba8f210be4edc86d6cd8d"
     },
     "rules/domain/ads-lite.mrs": {
       "bytes": 5726,
@@ -166,7 +166,7 @@
   "policy": {
     "policy/cn.toml": "6cfd10a6d991bd4b2ed083c84be99247ebe8508daa5b1d67d79dbd2d2a4c45ab",
     "policy/routes.toml": "0d5b6a6594e96631e5f840f824ab95a5dfd111e927d82e2f4e6f78f31bcaf0eb",
-    "policy/services.toml": "cbc73ba453eaef837a2a4cc64e360db7242bc7bf81d39c8607628b9829c6f10a",
+    "policy/services.toml": "2615146afb6a65f12e051c34ee4489910d7a847a4941e89ee6f34c015dbf9c26",
     "policy/services/claude.list": "bb004770ae4108fbedadbf63612276a4ca51c1298063eb043864287982a87ba9",
     "policy/services/muse.list": "4f869550cd875b02080c777775e16b97b89818f5520e2411dd6825cb6a3c1977",
     "policy/services/siri2.list": "c4ad495caa3ebe86a3527f372aa04ec4f7ced0685224b21d90af092f5c526696",

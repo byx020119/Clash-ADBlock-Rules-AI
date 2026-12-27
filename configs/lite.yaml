@@ -1,9 +1,11 @@
 # Clash-ADBlock-Rules-AI / lite (Remote MRS)
 # https://github.com/byx020119/Clash-ADBlock-Rules-AI | Sources and licenses: manifest.json, NOTICE
-# 导入后请将 proxy-providers.Airport.url 替换为你的机场 Clash 订阅链接
-# 请勿公开包含个人订阅 Token 或代理凭据的配置文件
+# 在 Clash 节点库添加节点来源，创建配置时同时选择来源和本规则方案。
+# 节点与订阅由客户端管理。没有可用节点时，日常代理和专项拒绝连接。
 
 mode: rule
+profile:
+  store-selected: true
 ipv6: false
 
 dns:
@@ -41,19 +43,19 @@ dns:
     - 'https://dns.google/dns-query#日常代理'
   nameserver-policy:
     # 与业务共用专项规则和策略组，优先于通用 DNS 分流
-    'rule-set:p0-claude,p0-claude-live':
+    'rule-set:p0-claude-bb8ab68d7a6e,p0-claude-live':
       - 'https://1.1.1.1/dns-query#Claude专用'
       - 'https://dns.google/dns-query#Claude专用'
-    'rule-set:p0-muse,p0-muse-live':
+    'rule-set:p0-muse-08e7c23b3eb0,p0-muse-live':
       - 'https://1.1.1.1/dns-query#Muse专用'
       - 'https://dns.google/dns-query#Muse专用'
-    'rule-set:p0-siri3-extra,p0-siri3-extra-live':
+    'rule-set:p0-siri3-extra-d407e1c037b7,p0-siri3-extra-live':
       - 'https://1.1.1.1/dns-query#Siri 3 扩展'
       - 'https://dns.google/dns-query#Siri 3 扩展'
-    'rule-set:p0-siri2,p0-siri2-live':
+    'rule-set:p0-siri2-0c1bc99538eb,p0-siri2-live':
       - 'https://1.1.1.1/dns-query#Siri 2 基础'
       - 'https://dns.google/dns-query#Siri 2 基础'
-    'rule-set:p0-telegram,p0-telegram-live':
+    'rule-set:p0-telegram-2517937b2d51,p0-telegram-live':
       - 'https://1.1.1.1/dns-query#Telegram 推送'
       - 'https://dns.google/dns-query#Telegram 推送'
     '+.ts.net':
@@ -67,100 +69,72 @@ dns:
       - 'https://dns.alidns.com/dns-query#DIRECT'
       - 'https://doh.pub/dns-query#DIRECT'
 
-proxy-providers:
-  Airport:
-    type: http
-    # 首次拉取订阅不能依赖尚未加载的节点
-    proxy: DIRECT
-    exclude-type: 'direct|dns|pass|compatible|reject|reject-drop'
-    # 将下方示例链接替换为你自己的机场 Clash 订阅链接
-    url: 'https://example.com/your-clash-subscription'
-    interval: 86400
-    health-check:
-      enable: true
-      url: https://www.gstatic.com/generate_204
-      interval: 600
-
-proxies:
-  - name: Tailscale
-    type: tailscale
-    hostname: my-iphone
-    # Auth Key 登录（全版本通用）：前往 Tailscale 后台 Settings -> Keys 生成密钥后取消下方注释填入
-    # auth-key: 'tskey-auth-xxxxxxxxxxxx'
-    # 默认直连；若所在网络直连控制服务器或 DERP 中继受阻，可取消下方注释借主力代理握手
-    # dialer-proxy: 日常代理
-    udp: true
-    accept-routes: true
-    # 仅偶尔访问内网时可取消下方注释，闲置 5 分钟自动断开省电（clash.md >= 1.0.23）
-    # idle-session-timeout: 300
-
-  # 如需给 Claude / Muse 叠加静态家宽落地（链式代理），取消注释并按实际参数填写：
-  # - name: 美国纯净家宽
-  #   type: socks5
-  #   server: 1.2.3.4
-  #   port: 1080
-  #   username: your_user
-  #   password: your_password
-  #   udp: true
-  #   dialer-proxy: 日常代理
-
 proxy-groups:
   - name: 日常代理
     type: select
+    include-all: true
+    exclude-type: 'direct|dns|pass|passrule|rematch|compatible|reject|rejectdrop|reject-drop|tailscale'
+    exclude-filter: '(?i)^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|Tailscale)$'
     empty-fallback: REJECT
-    use:
-      - Airport
 
   - name: Claude专用
     type: select
+    include-all: true
+    exclude-type: 'direct|dns|pass|passrule|rematch|compatible|reject|rejectdrop|reject-drop|tailscale'
+    exclude-filter: '(?i)^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|Tailscale)$'
     empty-fallback: REJECT
     proxies:
       - 日常代理
-      # - 美国纯净家宽
-    use:
-      - Airport
 
   - name: Muse专用
     type: select
+    include-all: true
+    exclude-type: 'direct|dns|pass|passrule|rematch|compatible|reject|rejectdrop|reject-drop|tailscale'
+    exclude-filter: '(?i)^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|Tailscale)$'
     empty-fallback: REJECT
     proxies:
       - Claude专用
       - 日常代理
-    use:
-      - Airport
 
   - name: Siri 2 基础
     type: select
+    include-all: true
+    exclude-type: 'direct|dns|pass|passrule|rematch|compatible|reject|rejectdrop|reject-drop|tailscale'
+    exclude-filter: '(?i)^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|Tailscale)$'
     empty-fallback: REJECT
     proxies:
       - 日常代理
       - Claude专用
-    use:
-      - Airport
 
   - name: Siri 3 扩展
     type: select
+    include-all: true
+    exclude-type: 'direct|dns|pass|passrule|rematch|compatible|reject|rejectdrop|reject-drop|tailscale'
+    exclude-filter: '(?i)^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|Tailscale)$'
     empty-fallback: REJECT
     proxies:
       - Siri 2 基础
       - 日常代理
       - Claude专用
-    use:
-      - Airport
 
   - name: Telegram 推送
     type: select
+    include-all: true
+    exclude-type: 'direct|dns|pass|passrule|rematch|compatible|reject|rejectdrop|reject-drop|tailscale'
+    exclude-filter: '(?i)^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|Tailscale)$'
     empty-fallback: REJECT
     proxies:
       - 日常代理
       - Claude专用
-    use:
-      - Airport
 
+  # 可选的 Tailscale 节点由节点库提供。没有该节点时默认拒绝，可手动选择直连。
   - name: Tailnet
     type: select
+    include-all: true
+    filter: '^Tailscale$'
+    default-selected: Tailscale
     proxies:
-      - Tailscale
+      - REJECT
       - DIRECT
 
   - name: 广告拦截
@@ -170,7 +144,7 @@ proxy-groups:
       - DIRECT
 
 rule-providers:
-  p0-claude:
+  p0-claude-bb8ab68d7a6e:
     type: inline
     behavior: classical
     payload:
@@ -240,7 +214,7 @@ rule-providers:
     format: text
     url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/claude.list
     interval: 86400
-  p0-muse:
+  p0-muse-08e7c23b3eb0:
     type: inline
     behavior: classical
     payload:
@@ -283,7 +257,7 @@ rule-providers:
     format: text
     url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/muse.list
     interval: 86400
-  p0-siri3-extra:
+  p0-siri3-extra-d407e1c037b7:
     type: inline
     behavior: classical
     payload:
@@ -304,7 +278,7 @@ rule-providers:
     format: text
     url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri3-extra.list
     interval: 86400
-  p0-siri2:
+  p0-siri2-0c1bc99538eb:
     type: inline
     behavior: classical
     payload:
@@ -335,7 +309,7 @@ rule-providers:
     format: text
     url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri2.list
     interval: 86400
-  p0-telegram:
+  p0-telegram-2517937b2d51:
     type: inline
     behavior: classical
     payload:
@@ -388,24 +362,24 @@ rule-providers:
 
 rules:
   # 专项优先。第二条拒绝不支持 UDP 等情况下的越级回退
-  - RULE-SET,p0-claude,Claude专用
-  - RULE-SET,p0-claude,REJECT
+  - RULE-SET,p0-claude-bb8ab68d7a6e,Claude专用
+  - RULE-SET,p0-claude-bb8ab68d7a6e,REJECT
   - RULE-SET,p0-claude-live,Claude专用
   - RULE-SET,p0-claude-live,REJECT
-  - RULE-SET,p0-muse,Muse专用
-  - RULE-SET,p0-muse,REJECT
+  - RULE-SET,p0-muse-08e7c23b3eb0,Muse专用
+  - RULE-SET,p0-muse-08e7c23b3eb0,REJECT
   - RULE-SET,p0-muse-live,Muse专用
   - RULE-SET,p0-muse-live,REJECT
-  - RULE-SET,p0-siri3-extra,Siri 3 扩展
-  - RULE-SET,p0-siri3-extra,REJECT
+  - RULE-SET,p0-siri3-extra-d407e1c037b7,Siri 3 扩展
+  - RULE-SET,p0-siri3-extra-d407e1c037b7,REJECT
   - RULE-SET,p0-siri3-extra-live,Siri 3 扩展
   - RULE-SET,p0-siri3-extra-live,REJECT
-  - RULE-SET,p0-siri2,Siri 2 基础
-  - RULE-SET,p0-siri2,REJECT
+  - RULE-SET,p0-siri2-0c1bc99538eb,Siri 2 基础
+  - RULE-SET,p0-siri2-0c1bc99538eb,REJECT
   - RULE-SET,p0-siri2-live,Siri 2 基础
   - RULE-SET,p0-siri2-live,REJECT
-  - RULE-SET,p0-telegram,Telegram 推送
-  - RULE-SET,p0-telegram,REJECT
+  - RULE-SET,p0-telegram-2517937b2d51,Telegram 推送
+  - RULE-SET,p0-telegram-2517937b2d51,REJECT
   - RULE-SET,p0-telegram-live,Telegram 推送
   - RULE-SET,p0-telegram-live,REJECT
 

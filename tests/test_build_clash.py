@@ -181,10 +181,10 @@ class QRCodeTests(unittest.TestCase):
         self.assertEqual(qr.format_bits(0b00, 0), 0x5412)
         self.assertEqual(qr.version_bits(7), 0x07C94)
 
-    def test_round_trip_clash_install_payloads(self) -> None:
+    def test_round_trip_rule_source_urls(self) -> None:
         base = f"https://raw.githubusercontent.com/{bc.TARGET_REPO}/{bc.TARGET_BRANCH}/configs"
         for name in ("standard", "lite"):
-            payload = bc.clash_install_url(f"{base}/{name}.yaml")
+            payload = f"{base}/{name}.yaml"
             version, matrix = qr.encode_qr(payload)
             self.assertEqual(_decode_qr_byte_mode(version, matrix), payload)
             png = qr.render_png(matrix, scale=6, border=4)
@@ -194,6 +194,28 @@ class QRCodeTests(unittest.TestCase):
 
 
 class IndependentBuildTests(unittest.TestCase):
+    def test_rule_library_refresh_preserves_groups_and_replaces_snapshots(self):
+        def render(revision):
+            return yaml.safe_load(bc.render_config(
+                profile="lite",
+                standalone=False,
+                p0={key: [f"DOMAIN,{key}-{revision}.example.org"] for key, _ in bc.P0_ROUTES},
+                domains={key: ["example.org"] for key in ("local", "ads-lite", "overseas", "cn")},
+                ipcidrs={"local": ["127.0.0.0/8"]},
+            ))
+
+        old, new = render(1), render(2)
+        self.assertEqual(old["proxy-groups"], new["proxy-groups"])
+        for key, group in bc.P0_ROUTES:
+            base = f"p0-{key}"
+            live = f"{base}-live"
+            self.assertEqual(old["rule-providers"][live], new["rule-providers"][live])
+            snapshot = bc.snapshot_key(base, [f"DOMAIN,{key}-2.example.org"])
+            self.assertNotIn(snapshot, old["rule-providers"])
+            self.assertIn(snapshot, new["rule-providers"])
+            self.assertIn(f"RULE-SET,{snapshot},{group}", new["rules"])
+            self.assertIn(f"rule-set:{snapshot},{live}", new["dns"]["nameserver-policy"])
+
     def test_manual_lists_are_the_only_source_of_service_rules(self):
         for key, items in selection.service_lists().items():
             self.assertEqual(
@@ -318,11 +340,12 @@ class BuiltArtifactTests(unittest.TestCase):
                 png_bytes = (ROOT / "configs" / "qr" / f"{name}.png").read_bytes()
                 _verify_png(png_bytes)
                 self.assertEqual(bc.digest(png_bytes), links[name]["sha256"])
-                self.assertTrue(
-                    links[name]["payload"].startswith(
-                        "clash://install-config?rules=original&url=https%3A%2F%2F"
-                    )
-                )
+                url = f"https://raw.githubusercontent.com/{bc.TARGET_REPO}/{bc.TARGET_BRANCH}/configs/{name}.yaml"
+                self.assertEqual(links[name]["url"], url)
+                self.assertEqual(links[name]["payload"], url)
+                version, matrix = qr.encode_qr(url)
+                self.assertEqual(qr.render_png(matrix, scale=6, border=4), png_bytes)
+                self.assertEqual(_decode_qr_byte_mode(version, matrix), url)
 
     def test_service_and_domestic_canaries(self) -> None:
         cn_lines = set((ROOT / "rules/domain/cn.txt").read_text("utf-8").splitlines())
@@ -417,10 +440,29 @@ class BuiltArtifactTests(unittest.TestCase):
                 data = yaml.safe_load(raw_text)
                 self.assertEqual(data["mode"], "rule")
                 self.assertFalse(data["ipv6"])
-                self.assertEqual(
-                    data["proxy-providers"]["Airport"]["url"],
-                    bc.PLACEHOLDER_SUBSCRIPTION_URL,
-                )
+                self.assertNotIn("proxy-providers", data)
+                self.assertNotIn("proxies", data)
+                self.assertNotIn("your-clash-subscription", raw_text)
+                self.assertTrue(data["profile"]["store-selected"])
+
+                # Verify the actual snapshot references before normalizing names for
+                # the shared remote/standalone assertions below.
+                providers = data["rule-providers"]
+                aliases = {}
+                for key, spec in providers.items():
+                    if spec["type"] == "inline":
+                        base = key.rsplit("-", 1)[0]
+                        self.assertEqual(key, bc.snapshot_key(base, spec["payload"]))
+                        aliases[key] = base
+                self.assertEqual(len(set(aliases.values())), len(aliases))
+                used = {r.split(",")[1] for r in data["rules"] if r.startswith("RULE-SET,")}
+                self.assertEqual(used, set(providers))
+                for key in data["dns"]["nameserver-policy"]:
+                    if key.startswith("rule-set:"):
+                        self.assertTrue(set(key[9:].split(",")) <= used)
+                for key, base in aliases.items():
+                    raw_text = raw_text.replace(key, base)
+                data = yaml.safe_load(raw_text)
 
                 # DNS checks
                 dns = data["dns"]
@@ -460,11 +502,7 @@ class BuiltArtifactTests(unittest.TestCase):
                     policy_keys.index("rule-set:cn-direct"),
                 )
 
-                # Tailscale node & proxy groups
-                proxies_by_name = {p["name"]: p for p in data["proxies"]}
-                self.assertIn("Tailscale", proxies_by_name)
-                self.assertNotIn("dialer-proxy", proxies_by_name["Tailscale"])
-                self.assertIn("# dialer-proxy: 日常代理", raw_text)
+                # The client binds node sources without changing the rule scheme.
                 groups_by_name = {g["name"]: g for g in data["proxy-groups"]}
                 options = {
                     "日常代理": [],
@@ -476,19 +514,25 @@ class BuiltArtifactTests(unittest.TestCase):
                 }
                 self.assertNotIn("Siri与推送", groups_by_name)
                 self.assertIn("广告拦截", groups_by_name)
-                airport = data["proxy-providers"]["Airport"]
-                self.assertEqual(airport["proxy"], "DIRECT")
-                self.assertIn("direct", airport["exclude-type"].split("|"))
                 for group, choices in options.items():
                     spec = groups_by_name[group]
                     self.assertEqual(spec["empty-fallback"], "REJECT")
-                    self.assertEqual(spec["use"], ["Airport"])
+                    self.assertNotIn("use", spec)
+                    self.assertTrue(spec["include-all"])
+                    self.assertTrue(
+                        {"direct", "dns", "pass", "compatible", "reject", "rejectdrop", "tailscale"}
+                        <= set(spec["exclude-type"].split("|"))
+                    )
                     self.assertEqual(spec["type"], "select")
                     self.assertEqual(spec.get("proxies", []), choices)
 
                 tailnet = groups_by_name["Tailnet"]
                 self.assertEqual(tailnet["type"], "select")
-                self.assertEqual(tailnet["proxies"][0], "Tailscale")
+                self.assertEqual(tailnet["filter"], "^Tailscale$")
+                self.assertTrue(tailnet["include-all"])
+                self.assertEqual(tailnet["default-selected"], "Tailscale")
+                self.assertEqual(tailnet["proxies"], ["REJECT", "DIRECT"])
+                self.assertEqual(groups_by_name["广告拦截"]["proxies"], ["REJECT", "DIRECT"])
 
                 # Exact priority order
                 rules = data["rules"]

@@ -12,22 +12,27 @@
 
 </div>
 
-适用于支持本配置的 **mihomo** 客户端。Claude、Meta Muse、Siri 2、Siri 3 和 Telegram 推送可独立选节点，也可跟随日常代理。五个专项优先于广告过滤和国内直连。
+面向支持节点库和规则方案的 **Clash（clash.md）**。Claude、Meta Muse、Siri 2、Siri 3 和 Telegram 推送可独立选节点，也可跟随日常代理。五个专项优先于广告过滤和国内直连。
 
 ## 扫码导入（推荐远程 MRS 热更新版）
 
-两个版本共用相同的专项、国内分流和 DNS 策略，区别在于广告过滤范围。
+**订阅放在节点库，规则从本仓库获取。** Standard 与 Lite 共用专项、国内分流和 DNS 策略，区别在于广告过滤范围。
 
 | Standard 标准版 · 推荐 | Lite 轻量版 |
 | :---: | :---: |
-| <img src="configs/qr/standard.png" width="210" alt="Standard 扫码导入二维码"> | <img src="configs/qr/lite.png" width="210" alt="Lite 扫码导入二维码"> |
+| <img src="configs/qr/standard.png" width="210" alt="Standard 规则方案链接二维码"> | <img src="configs/qr/lite.png" width="210" alt="Lite 规则方案链接二维码"> |
 | 拦截精确主机、域名后缀和 IPv4 | 仅拦截双源确认的精确主机 |
-| [配置直链](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml) · [查看 YAML](configs/standard.yaml) | [配置直链](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml) · [查看 YAML](configs/lite.yaml) |
+| [规则直链](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml) · [查看 YAML](configs/standard.yaml) | [规则直链](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml) · [查看 YAML](configs/lite.yaml) |
 
-用 iPhone 相机扫码，或在 **Clash（clash.md）→ 配置 → ＋ → 扫二维码** 中导入。同一台手机上可长按「配置直链」，复制链接后粘贴到「添加配置」。
+1. **准备节点**　在 Clash 的「配置 → 节点库」添加机场订阅或自建节点。已有来源的用户可跳过此步。
+2. **添加规则**　扫描上方二维码获取 HTTPS 地址，或长按「规则直链」复制。在「规则库」从链接导入所选版本。若扫码后浏览器显示 YAML，复制地址栏链接即可。
+3. **组合配置**　创建配置时选择节点来源和刚导入的规则方案。已有配置可在「规则方案 → 来自配置链接」选择对应方案，再通过「代理 → ⋯ → 节点来源」核对已选来源。
+4. **核对出口**　使用规则模式，按[五个专项](#五个专项怎么选节点)选择节点。首次使用前确认策略组列出自己的节点，检查生效配置中的专项 DNS 仍指向同名策略组。Mac 上可先点「检查配置」，若提示缺少 GeoIP 数据，到「更多 → Geo 资源」同步后重试。
 
 > [!IMPORTANT]
-> **配置不含代理节点。** 导入后打开 **代理集合 → Airport**，将 `https://example.com/your-clash-subscription` 换成自己的 Clash 订阅地址并保存。请勿公开包含订阅令牌、账号或密码的配置。
+> **从旧版迁移时先保留原配置。** 之前填在 YAML 中的私人订阅不会自动转入节点库，请先将订阅单独添加。新方案不含机场地址或凭据。二维码只提供规则链接，不能替你选择本机节点。若客户端只能按原始配置导入，请先确认支持组合节点来源与规则方案。
+
+详见 [Clash iPhone / iPad 指南](https://clash.md/zh/guide/ios) 和 [Mac 指南](https://clash.md/zh/guide/macos)。
 
 ### 两个版本的规则条目明细
 
@@ -45,9 +50,9 @@
 条目数随[每日构建](manifest.json)自动更新。远程版和独立内联版按同一口径统计。五个专项合并去重，内置快照、在线副本和重复引用只计一次。
 
 <details>
-<summary><strong>其他导入方式</strong> · 复制完整链接、使用 clash:// 或下载独立内联版</summary>
+<summary><strong>其他导入方式</strong> · 复制规则直链或下载独立内联版</summary>
 
-### 远程 MRS 配置直链
+### 远程 MRS 规则直链
 
 **Standard 标准版**
 <!--raw:standard-url-->
@@ -63,25 +68,9 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 ```
 <!--/raw:lite-url-->
 
-### 二维码中的一键导入链接（`clash://`）
-
-**Standard 标准版**
-<!--raw:standard-install-->
-```text
-clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Fstandard.yaml
-```
-<!--/raw:standard-install-->
-
-**Lite 轻量版**
-<!--raw:lite-install-->
-```text
-clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Flite.yaml
-```
-<!--/raw:lite-install-->
-
 ### 独立内联版（Standalone）
 
-如果所处网络不方便直接拉取 GitHub 规则集，或希望将全部规则打包在单文件中离线使用，可选用独立内联版。此版本内置全部规则集，首次使用仍需准备机场订阅、GeoIP 和 ASN 数据。
+如果所处网络不方便直接拉取 GitHub 规则集，或希望将全部规则打包在单文件中离线使用，可选用独立内联版。此版本内置全部规则集，仍需自行绑定节点来源并准备 GeoIP 和 ASN 数据。
 
 - **Standalone Standard**：[`configs/standalone-standard.yaml`](configs/standalone-standard.yaml)
 - **Standalone Lite**：[`configs/standalone-lite.yaml`](configs/standalone-lite.yaml)
@@ -116,30 +105,32 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
 以下均为可选设置。
 
 <details>
-<summary><strong>已有订阅或节点下载失败</strong> · 规则方案、订阅地址与下载身份</summary>
+<summary><strong>节点与更新</strong> · 来源选择、换订阅与排查</summary>
 
-- 已有机场订阅时，可在配置页点「存成规则方案」，再套用到原有订阅。
-- `proxy-providers.Airport.url` 默认直连下载。优先填写本地网络能访问的 HTTPS 地址。若订阅只能通过代理访问，请为 `Airport.proxy` 指定独立的引导节点，避免依赖该订阅自身。
-- 若机场限制客户端 UA，可在节点来源中将下载身份切换为 `FlClash` 或 `Clash Verge`。
+- 若已有机场配置，在「代理 → ⋯ → 节点来源」选择要使用的来源。更新订阅请保留原链接来源，复制单个节点不会跟随订阅更新。
+- 节点名称应保持唯一。订阅改名或删除节点后，请重新检查各策略组的实际选择。若日常代理只显示 `REJECT`，请先确认来源已绑定、下载成功且包含代理节点。
+- 其他 mihomo 客户端需自行合并节点和规则，保留本方案的 `proxy-groups`、`rule-providers`、`rules` 与 `dns`。只在另一个配置中保存订阅，当前配置无法使用它。
 
 </details>
 
 <details>
 <summary><strong>静态家宽链式代理</strong> · 让 Claude 或 Muse 使用住宅 IP</summary>
 
-1. 在本地配置的 `proxies` 中取消 `美国纯净家宽` 示例的注释，填入实际参数。示例使用 `日常代理` 作为中转。
-2. 在 `Claude专用` 的节点列表中取消 `美国纯净家宽` 的注释，保存后选中该节点。
-3. 若 Muse 也要使用同一出口，保留 `Muse专用` 跟随 `Claude专用` 即可。想单独设置时，将该家宽节点加入 `Muse专用` 的节点列表后自行选择。
+1. 在节点库准备前置节点和家宽落地节点，添加链式代理，给它一个唯一名称。前置请选择具体节点，避免把可能选中该链的策略组设为前置。
+2. 将链式代理加入当前配置的节点来源，再到 `Claude专用` 或 `Muse专用` 选择这条链。
+3. 若两组共用同一出口，让 `Muse专用` 跟随 `Claude专用` 即可。请勿把个人订阅、账号或密钥提交到仓库。
 
 </details>
 
 <details>
 <summary><strong>Tailscale</strong> · 密钥登录、网页登录与连接排查</summary>
 
-**Auth Key 登录（全版本通用）**
+需要访问 Tailnet 时，在节点库创建类型为 `tailscale`、名称为 `Tailscale` 的节点，并将它加入当前配置。该名称供 `Tailnet` 策略组和 MagicDNS 使用，请勿用于其他节点。未绑定时无法使用该节点的 MagicDNS，Tailnet 流量默认拒绝。使用系统自己的 Tailscale 客户端时，可按需在该组手动选择直连。
+
+**Auth Key 登录**
 
 1. 在 Tailscale 后台 **Settings → Keys** 生成 Auth Key（`tskey-auth-...`）。建议取消勾选 Ephemeral，避免注册成临时设备。
-2. 在 Clash 打开当前配置的 **ⓘ → 节点 → Tailscale → 登录密钥**，或在「编辑源码」中取消 `auth-key` 行的注释并填入密钥。
+2. 编辑节点库里的 `Tailscale` 节点，将密钥填入「登录密钥」（`auth-key`）。
 3. 保存并重连，访问一次 Tailnet 里的 `100.x` 地址唤醒注册。首次约需 10–15 秒，超时可刷新重试。
 
 **网页登录（`clash.md` 1.0.22 及以上）**
@@ -148,7 +139,7 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
 
 **连接排查**
 
-- 默认直连。若无法连接控制服务器或 DERP 中继，可取消 `# dialer-proxy: 日常代理` 的注释，通过日常代理建立连接。
+- 默认直连。若无法连接控制服务器或 DERP 中继，可在本地为该节点设置可用的前置代理。
 - 未设置 `exit-node` 时，公网测速可能超时。请直接访问 `100.x` 或 `*.ts.net` 内网设备验证。
 - 偶尔使用时，可启用 `idle-session-timeout: 300`，让连接闲置 5 分钟后休眠（`clash.md` 1.0.23 及以上）。
 
@@ -227,10 +218,19 @@ Standard 共 **<!--count:ads.standard.total-->61,346 条广告规则**。海外�
 
 本项目通过 [GitHub Actions](.github/workflows/sync-clash.yml) **每日自动更新**。可在[构建记录](https://github.com/byx020119/Clash-ADBlock-Rules-AI/actions/workflows/sync-clash.yml)查看结果。
 
-每次构建都从当前来源重新筛选，自动反映上游的新增与撤回。获取失败、异常增删、专项冲突、离线复现或内核测试失败时，工作流会停止发布。只有文件发生变化时才在 `main` 追加普通提交。
+**客户端更新**　保留原配置和「随链接更新」，无需每次重新绑定节点库。请勿把私人订阅写入规则文件。
+
+| 想更新的内容 | 在 Mac 版 Clash 中操作 |
+| --- | --- |
+| 机场节点、在线专项列表、远程 MRS | 在「配置」点「全部更新」 |
+| 整份 YAML，包括内置专项、策略组和 DNS | 「配置 → 规则库 → 选中原方案 → 更新」 |
+
+在 Mac 版 1.0.21 实测，「全部更新」没有重新下载整份 YAML。刷新原方案后，客户端可能保留旧的内置集合，实际生效的版本以 `rules` 和 `dns.nameserver-policy` 中的引用为准。若机场删除或重命名了已选节点，请重新核对各组出口。
+
+**仓库更新**　每次构建都从当前来源重新筛选，自动反映上游的新增与撤回。获取失败、异常增删、专项冲突、离线复现或内核测试失败时，工作流会停止发布。只有文件发生变化时才在 `main` 追加普通提交。
 
 - **远程版**内置发布时的完整专项快照，远程列表每日检查新增规则。即使首次下载失败或返回空文件，内置专项仍生效。国内直连、广告等 MRS 随远程规则集更新，首次使用需要成功加载规则集。
-- **上游删除或调整已内置的专项时，请刷新整份 YAML**，仅更新远程列表会保留旧快照。独立内联版的所有规则都随整份 YAML 刷新。
+- **上游删除或调整已内置的专项时，请从原链接刷新规则方案**，仅更新远程列表会保留旧快照。独立内联版的所有规则都随整份 YAML 刷新。
 
 ---
 
