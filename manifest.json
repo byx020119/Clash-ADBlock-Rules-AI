@@ -8,6 +8,8 @@
     "ads.standard.ip": 108,
     "ads.standard.total": 61346,
     "cn.total": 3763,
+    "fallback.total": 3,
+    "lite.total": 4601,
     "local.total": 12,
     "overseas.total": 42,
     "p0.claude": 60,
@@ -15,7 +17,9 @@
     "p0.siri2": 21,
     "p0.siri3.extra": 11,
     "p0.telegram": 10,
-    "p0.total": 135
+    "p0.total": 135,
+    "standard.total": 65303,
+    "tailnet.total": 2
   },
   "inputs": {
     "anti": {

@@ -28,6 +28,11 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGET_REPO = "byx020119/Clash-ADBlock-Rules-AI"
 TARGET_BRANCH = "main"
 PLACEHOLDER_SUBSCRIPTION_URL = "https://example.com/your-clash-subscription"
+TAILNET_RULES = (
+    "DOMAIN-SUFFIX,ts.net,Tailnet",
+    "IP-CIDR,100.64.0.0/10,Tailnet,no-resolve",
+)
+FALLBACK_RULES = ("GEOIP,CN,DIRECT", "MATCH,日常代理", "MATCH,REJECT")
 
 
 def yaml_quote(item: str) -> str:
@@ -305,8 +310,7 @@ def render_config(
         *p0_rules,
         "",
         "  # Tailscale 内网与 MagicDNS（已配合 fake-ip-filter 与 tailscale:// 解析真实 100.x IP）",
-        "  - DOMAIN-SUFFIX,ts.net,Tailnet",
-        "  - IP-CIDR,100.64.0.0/10,Tailnet,no-resolve",
+        *(f"  - {rule}" for rule in TAILNET_RULES),
         "",
         "  # 本地与私网直连",
         "  - RULE-SET,local-domain,DIRECT",
@@ -329,9 +333,7 @@ def render_config(
             "  - RULE-SET,cn-direct,DIRECT",
             "",
             "  # 兜底",
-            "  - GEOIP,CN,DIRECT",
-            "  - MATCH,日常代理",
-            "  - MATCH,REJECT",
+            *(f"  - {rule}" for rule in FALLBACK_RULES),
             "",
         ]
     )
@@ -472,6 +474,8 @@ def generate(out_dir, inputs, p0, domains, ipcidrs, stats, mihomo_bin, mihomo_ve
         "p0.total": len(p0["all"]),
         **{"p0." + key.replace("-", "."): len(p0[key]) for key in P0_GROUPS},
         "local.total": len(domains["local"]) + len(ipcidrs["local"]),
+        "tailnet.total": len(TAILNET_RULES),
+        "fallback.total": len(FALLBACK_RULES),
         "overseas.total": len(domains["overseas"]),
         "cn.total": len(domains["cn"]),
         "ads.lite": len(domains["ads-lite"]),
@@ -480,6 +484,13 @@ def generate(out_dir, inputs, p0, domains, ipcidrs, stats, mihomo_bin, mihomo_ve
         "ads.standard.total": len(domains["ads-standard"])
         + len(ipcidrs["ads-standard-ip"]),
     }
+    # Count the shipped rules once, regardless of live mirrors or repeated RULE-SET references.
+    shared = sum(
+        counts[f"{key}.total"]
+        for key in ("p0", "cn", "overseas", "local", "tailnet", "fallback")
+    )
+    counts["standard.total"] = shared + counts["ads.standard.total"]
+    counts["lite.total"] = shared + counts["ads.lite"]
 
     shutil.copyfile(ROOT / "README.md", out_dir / "README.md")
     update_readme_markers(out_dir / "README.md", counts, qr_links)

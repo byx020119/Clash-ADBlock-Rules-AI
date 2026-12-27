@@ -16,18 +16,33 @@
 
 ## 扫码导入（推荐远程 MRS 热更新版）
 
-两个版本共用 **<!--count:p0.total-->135 条专项规则** 和 **<!--count:cn.total-->3,763 条国内直连规则**，只在广告过滤范围上有区别。
+两个版本共用相同的专项、国内分流和 DNS 策略，区别在于广告过滤范围。
 
 | Standard 标准版 · 推荐 | Lite 轻量版 |
 | :---: | :---: |
 | <img src="configs/qr/standard.png" width="210" alt="Standard 扫码导入二维码"> | <img src="configs/qr/lite.png" width="210" alt="Lite 扫码导入二维码"> |
-| **<!--count:ads.standard.total-->61,346 条广告规则**<br>精确主机、域名后缀和 IPv4 | **<!--count:ads.lite-->644 条广告规则**<br>仅双源确认的精确主机 |
+| 拦截精确主机、域名后缀和 IPv4 | 仅拦截双源确认的精确主机 |
 | [配置直链](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml) · [查看 YAML](configs/standard.yaml) | [配置直链](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml) · [查看 YAML](configs/lite.yaml) |
 
 用 iPhone 相机扫码，或在 **Clash（clash.md）→ 配置 → ＋ → 扫二维码** 中导入。同一台手机上可长按「配置直链」，复制链接后粘贴到「添加配置」。
 
 > [!IMPORTANT]
 > **配置不含代理节点。** 导入后打开 **代理集合 → Airport**，将 `https://example.com/your-clash-subscription` 换成自己的 Clash 订阅地址并保存。请勿公开包含订阅令牌、账号或密码的配置。
+
+### 两个版本的规则条目明细
+
+| 规则构成 | Standard 标准版 | Lite 轻量版 |
+| :--- | ---: | ---: |
+| 专项优先代理 | <!--count:p0.total-->135 | <!--count:p0.total-->135 |
+| 国内业务直连 | <!--count:cn.total-->3,763 | <!--count:cn.total-->3,763 |
+| 广告拦截 | <!--count:ads.standard.total-->61,346 | <!--count:ads.lite-->644 |
+| 海外例外 | <!--count:overseas.total-->42 | <!--count:overseas.total-->42 |
+| 本地与私网直连 | <!--count:local.total-->12 | <!--count:local.total-->12 |
+| Tailnet 内网 | <!--count:tailnet.total-->2 | <!--count:tailnet.total-->2 |
+| GEOIP 与兜底 | <!--count:fallback.total-->3 | <!--count:fallback.total-->3 |
+| **总计** | **<!--count:standard.total-->65,303** | **<!--count:lite.total-->4,601** |
+
+条目数随[每日构建](manifest.json)自动更新。远程版和独立内联版按同一口径统计。五个专项合并去重，内置快照、在线副本和重复引用只计一次。
 
 <details>
 <summary><strong>其他导入方式</strong> · 复制完整链接、使用 clash:// 或下载独立内联版</summary>

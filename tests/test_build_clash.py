@@ -390,6 +390,21 @@ class BuiltArtifactTests(unittest.TestCase):
         self.assertIn("DOMAIN,apple-relay.akamaized.net", extra)
         self.assertNotIn("DOMAIN,apple-relay.akamaized.net", base)
 
+    def test_readme_profile_totals(self) -> None:
+        readme = (ROOT / "README.md").read_text("utf-8")
+        table = readme.split("| 规则构成 |", 1)[1].split("\n\n", 1)[0]
+        rows = [line.split("|")[2:4] for line in table.splitlines()[2:]]
+        for column, profile in enumerate(("standard", "lite")):
+            counts = self.manifest["counts"]
+            values = []
+            for row in rows:
+                cell = row[column].strip(" *")
+                key = cell.removeprefix("<!--count:").split("-->")[0]
+                self.assertEqual(cell, f"<!--count:{key}-->{counts[key]:,}")
+                values.append(counts[key])
+            self.assertEqual(sum(values[:-1]), values[-1])
+            self.assertEqual(values[-1], counts[f"{profile}.total"])
+
     def test_all_yaml_configs_parse_and_keep_priority_order(self) -> None:
         for name in (
             "lite.yaml",
@@ -486,6 +501,19 @@ class BuiltArtifactTests(unittest.TestCase):
                     ("telegram", "Telegram 推送"),
                 ]
                 providers = data["rule-providers"]
+                if name.startswith("standalone-"):
+                    # Recount the actual inline payloads independently of the builder.
+                    profile = name.removeprefix("standalone-").removesuffix(".yaml")
+                    services = set()
+                    total = sum(not rule.startswith("RULE-SET,") for rule in rules)
+                    for key, provider in providers.items():
+                        if key.startswith("p0-"):
+                            services.update(provider["payload"])
+                        else:
+                            total += len(provider["payload"])
+                    self.assertEqual(
+                        total + len(services), self.manifest["counts"][f"{profile}.total"]
+                    )
                 for i, (svc, group) in enumerate(routes):
                     key = "p0-" + svc
                     items = (
