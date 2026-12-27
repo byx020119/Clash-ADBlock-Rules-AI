@@ -407,8 +407,9 @@ class BuiltArtifactTests(unittest.TestCase):
                 )
 
                 # Tailscale node & proxy groups
-                proxy_names = {p["name"] for p in data["proxies"]}
-                self.assertIn("Tailscale", proxy_names)
+                proxies_by_name = {p["name"]: p for p in data["proxies"]}
+                self.assertIn("Tailscale", proxies_by_name)
+                self.assertEqual(proxies_by_name["Tailscale"]["dialer-proxy"], "日常代理")
                 groups_by_name = {g["name"]: g for g in data["proxy-groups"]}
                 for expected in (
                     "日常代理",
