@@ -26,14 +26,14 @@
 **Standard 标准版**
 <!--raw:standard-url-->
 ```text
-https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml
+configs/standard.yaml
 ```
 <!--/raw:standard-url-->
 
 **Lite 轻量版**
 <!--raw:lite-url-->
 ```text
-https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml
+configs/lite.yaml
 ```
 <!--/raw:lite-url-->
 
@@ -42,14 +42,14 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 **Standard 标准版**
 <!--raw:standard-install-->
 ```text
-clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Fstandard.yaml
+configs/standard.yaml
 ```
 <!--/raw:standard-install-->
 
 **Lite 轻量版**
 <!--raw:lite-install-->
 ```text
-clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Flite.yaml
+configs/lite.yaml
 ```
 <!--/raw:lite-install-->
 
@@ -112,7 +112,7 @@ Tailnet（Tailscale 内网）→ 本地与私网直连 → 专项代理（Claude
 ```
 
 - **精准复刻 V2 语义**：国内白名单转换为 mihomo `domain` 格式时严格区分精确根域（如 `hupu.com`）与后缀匹配（如 `+.douyin.com`），避免误放行广告子域；海外例外优先于国内白名单。
-- **Fake-IP + 双层 DoH 防泄漏**：默认启用 `fake-ip` 与 `respect-rules: true`，国内直连走阿里 / 腾讯 DoH，海外例外与未命中域名走 Cloudflare / Google DoH；`fake-ip-filter` 不包含 `*.ls.apple.com` 与 `+.ts.net`，兼顾 Apple Intelligence 定位与 Tailscale MagicDNS。
+- **Fake-IP + 双层 DoH 防泄漏**：默认启用 `fake-ip` 与 `respect-rules: true`，国内直连走阿里 / 腾讯 DoH，海外例外与未命中域名走 Cloudflare / Google DoH；`fake-ip-filter` 不包含 `*.ls.apple.com` 以兼顾 Apple Intelligence 定位，同时将 `+.ts.net` 排除出 Fake-IP 并通过 `tailscale://Tailscale` 解析真实 `100.x` 地址，避免 iOS 客户端访问 Tailscale 内网 HTTPS 服务时触发假地址 TLS 报错。
 - **单源自动同步**：日常只需维护上游 [Shadowrocket-ADBlock-Rules-AI](https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI)，本仓库会在每天上午 10:47（CST）自动拉取最新改动、编译 `.mrs`、校验二维码并通过回归测试后发布。
 
 ---

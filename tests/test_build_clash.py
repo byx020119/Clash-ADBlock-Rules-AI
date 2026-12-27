@@ -291,6 +291,11 @@ class ConverterUnitTests(unittest.TestCase):
                     parsed["proxy-providers"]["Airport"]["url"],
                     bc.PLACEHOLDER_SUBSCRIPTION_URL,
                 )
+                self.assertIn("+.ts.net", parsed["dns"]["fake-ip-filter"])
+                self.assertEqual(
+                    parsed["dns"]["nameserver-policy"]["+.ts.net"],
+                    ["tailscale://Tailscale"],
+                )
                 self.assertEqual(parsed["rules"][-2:], ["GEOIP,CN,DIRECT", "MATCH,日常代理"])
             for name in ("standard", "lite"):
                 _verify_png((out / "configs" / "qr" / f"{name}.png").read_bytes())
@@ -399,8 +404,16 @@ class BuiltArtifactTests(unittest.TestCase):
                 self.assertIn("https://dns.alidns.com/dns-query", dns["direct-nameserver"])
                 self.assertIn("https://1.1.1.1/dns-query", dns["nameserver"])
                 self.assertNotIn("*.ls.apple.com", dns["fake-ip-filter"])
-                self.assertNotIn("+.ts.net", dns["fake-ip-filter"])
+                self.assertIn("+.ts.net", dns["fake-ip-filter"])
+                self.assertEqual(
+                    dns["nameserver-policy"]["+.ts.net"],
+                    ["tailscale://Tailscale"],
+                )
                 policy_keys = list(dns["nameserver-policy"].keys())
+                self.assertLess(
+                    policy_keys.index("+.ts.net"),
+                    policy_keys.index("rule-set:local-domain"),
+                )
                 self.assertLess(
                     policy_keys.index("rule-set:overseas"),
                     policy_keys.index("rule-set:cn-direct"),
