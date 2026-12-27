@@ -58,18 +58,6 @@
       "bytes": 14114,
       "sha256": "9c693545b6cd1bd8e33d492e328c0947b0e4f228dd69aa647cb473bce1eb44e8"
     },
-    "configs/qr/links.json": {
-      "bytes": 715,
-      "sha256": "d4d0c205738b883f4ad43db8dc706a0479ea0301146ed98855feb44b611267dd"
-    },
-    "configs/qr/lite.png": {
-      "bytes": 1001,
-      "sha256": "f7949d7dab623afcf596312cf2df781d19e5ee6dc4de14dcc1e9b0d152a07ce8"
-    },
-    "configs/qr/standard.png": {
-      "bytes": 1011,
-      "sha256": "10a2aecb037ab6c3efb63fadd3b4bc62012cd42daa9524e66a28ad8b849af74f"
-    },
     "configs/standalone-lite.yaml": {
       "bytes": 125354,
       "sha256": "a10117e5924d5f9e6ff7440afe75f87973342d09be845edda6ef11cde30e38aa"

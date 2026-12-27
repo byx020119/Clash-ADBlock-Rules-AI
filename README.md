@@ -8,33 +8,53 @@
 
 **按应用选择出口，专项 DNS 跟随对应策略组**
 
-[扫码导入](#扫码导入推荐远程-mrs-热更新版) · [选择节点](#五个专项怎么选节点) · [单独订阅规则](#规则集清单支持单独引用) · [分流与 DNS](#分流顺序与-dns-设计) · [架构与上游](#架构与上游) · [规则来源](SOURCES.md) · [致谢](#致谢)
+[规则链接](#规则链接) · [手机导入](#手机导入) · [电脑导入](#电脑导入) · [选择节点](#五个专项怎么选节点) · [单独订阅规则](#规则集清单支持单独引用) · [分流与 DNS](#分流顺序与-dns-设计) · [架构与上游](#架构与上游) · [规则来源](SOURCES.md) · [致谢](#致谢)
 
 </div>
 
 面向支持节点库和规则方案的 **Clash（clash.md）**。Claude、Meta Muse、Siri 2、Siri 3 和 Telegram 推送可独立选节点，也可跟随日常代理。五个专项优先于广告过滤和国内直连。
 
-## 扫码导入（推荐远程 MRS 热更新版）
-
-**订阅放在节点库，规则从本仓库获取。** Standard 与 Lite 共用专项、国内分流和 DNS 策略，区别在于广告过滤范围。
-
-| Standard 标准版 · 推荐 | Lite 轻量版 |
-| :---: | :---: |
-| <img src="configs/qr/standard.png" width="210" alt="Standard 规则方案链接二维码"> | <img src="configs/qr/lite.png" width="210" alt="Lite 规则方案链接二维码"> |
-| 拦截精确主机、域名后缀和 IPv4 | 仅拦截双源确认的精确主机 |
-| [规则直链](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml) · [查看 YAML](configs/standard.yaml) | [规则直链](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml) · [查看 YAML](configs/lite.yaml) |
-
-1. **准备节点**　在 Clash 的「配置 → 节点库」添加机场订阅或自建节点。已有来源的用户可跳过此步。
-2. **添加规则**　扫描上方二维码获取 HTTPS 地址，或长按「规则直链」复制。在「规则库」从链接导入所选版本。若扫码后浏览器显示 YAML，复制地址栏链接即可。
-3. **组合配置**　创建配置时选择节点来源和刚导入的规则方案。已有配置可在「规则方案 → 来自配置链接」选择对应方案，再通过「代理 → ⋯ → 节点来源」核对已选来源。
-4. **核对出口**　使用规则模式，按[五个专项](#五个专项怎么选节点)选择节点。首次使用前确认策略组列出自己的节点，检查生效配置中的专项 DNS 仍指向同名策略组。Mac 上可先点「检查配置」，若提示缺少 GeoIP 数据，到「更多 → Geo 资源」同步后重试。
+## 规则链接
 
 > [!IMPORTANT]
-> **从旧版迁移时先保留原配置。** 之前填在 YAML 中的私人订阅不会自动转入节点库，请先将订阅单独添加。新方案不含机场地址或凭据。二维码只提供规则链接，不能替你选择本机节点。若客户端只能按原始配置导入，请先确认支持组合节点来源与规则方案。
+> **规则链接粘贴到「规则库」，机场订阅添加到「节点库」。** 如果提示「配置没有节点」，请返回「规则库」添加下方链接，再把规则和节点组合成配置。已经添加的节点来源可以直接复用。
 
-详见 [Clash iPhone / iPad 指南](https://clash.md/zh/guide/ios) 和 [Mac 指南](https://clash.md/zh/guide/macos)。
+两版都支持五个专项、国内直连和分组 DNS。选一个版本，复制对应的完整网址即可。
 
-### 两个版本的规则条目明细
+**[Standard 标准版](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml) · 推荐**　按精确主机、域名后缀和 IPv4 地址拦截广告。
+
+```text
+https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml
+```
+
+**[Lite 轻量版](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml)**　只拦截两个来源共同确认的广告主机。
+
+```text
+https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml
+```
+
+## 手机导入
+
+适用于 [Clash for iPhone / iPad](https://clash.md/zh/guide/ios)。在 iPhone 底栏或 iPad 侧边栏打开「配置」。使用 1.0.21 或更早版本时，点首页左上角的配置名。
+
+1. **准备节点**　进入「节点库」，添加机场订阅或自建节点。已有节点来源可跳过。
+2. **添加规则**　长按上方的版本名，复制链接。进入「规则库」，选择通过链接添加规则，粘贴网址并保存。
+3. **组合配置**　返回「配置」，点「＋ → 用自建节点」。勾选第 1 步的节点来源，再选择第 2 步的规则方案并保存。机场订阅中的节点也可以在这里选。
+4. **连接**　点选新配置，确认旁边有勾。到「代理」选择「日常代理」的节点，按需设置[五个专项](#五个专项怎么选节点)，回到首页选「规则」模式并连接。
+
+## 电脑导入
+
+适用于 [Clash for Mac](https://clash.md/zh/guide/macos)。从左侧边栏打开「配置」。
+
+1. **准备节点**　进入「节点库 → 添加节点来源 → 链接」，粘贴机场订阅并添加。已有节点来源可跳过。
+2. **添加规则**　复制上方所选版本的网址，进入「配置 → 规则库 → 添加规则 → 链接」，粘贴并点「添加」。
+3. **组合配置**　回到「配置」，点「添加配置」，勾选节点来源，点「下一步」，在「来自配置链接」下选刚添加的方案，点「保存」。
+4. **检查并连接**　选择「使用此配置」，进入详情点「检查配置」。若提示缺少 GeoIP 数据，在「更多 → Geo 资源」同步后重试。到「代理」选好日常和专项节点，回到首页选择「规则」模式并启动。
+
+> [!TIP]
+> **已有配置想换规则？** 在配置详情的「规则方案 → 来自配置链接」中选择新方案，再到「代理 → ⋯ → 节点来源」核对节点。后续[更新规则](#更新方式)时保留原配置即可。若旧版把订阅写在 YAML 里，请先保留旧配置，单独把订阅添加到节点库，确认新配置能用后再迁移。
+
+## 两个版本的规则条目明细
 
 | 规则构成 | Standard 标准版 | Lite 轻量版 |
 | :--- | ---: | ---: |
@@ -50,25 +70,7 @@
 条目数随[每日构建](manifest.json)自动更新。远程版和独立内联版按同一口径统计。五个专项合并去重，内置快照、在线副本和重复引用只计一次。
 
 <details>
-<summary><strong>其他导入方式</strong> · 复制规则直链或下载独立内联版</summary>
-
-### 远程 MRS 规则直链
-
-**Standard 标准版**
-<!--raw:standard-url-->
-```text
-https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml
-```
-<!--/raw:standard-url-->
-
-**Lite 轻量版**
-<!--raw:lite-url-->
-```text
-https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml
-```
-<!--/raw:lite-url-->
-
-### 独立内联版（Standalone）
+<summary><strong>独立内联版</strong> · 下载包含全部规则的单个 YAML 文件</summary>
 
 如果所处网络不方便直接拉取 GitHub 规则集，或希望将全部规则打包在单文件中离线使用，可选用独立内联版。此版本内置全部规则集，仍需自行绑定节点来源并准备 GeoIP 和 ASN 数据。
 

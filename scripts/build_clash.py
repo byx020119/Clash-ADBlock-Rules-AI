@@ -11,7 +11,6 @@ import subprocess
 import tempfile
 import shutil
 
-from qr_gen import encode_qr, render_png
 from selection import (
     DAILY,
     POLICY,
@@ -278,11 +277,6 @@ def write_text(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
-def write_bytes(path: Path, data: bytes) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
-
-
 def compile_mrs(mihomo_bin: Path, behavior: str, src: Path, dst: Path) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run(
@@ -298,32 +292,7 @@ def compile_mrs(mihomo_bin: Path, behavior: str, src: Path, dst: Path) -> None:
     )
 
 
-def build_qr_codes(out_dir: Path) -> dict[str, dict[str, object]]:
-    raw_base = f"https://raw.githubusercontent.com/{TARGET_REPO}/{TARGET_BRANCH}"
-    links: dict[str, dict[str, object]] = {}
-    for name in ("standard", "lite"):
-        url = f"{raw_base}/configs/{name}.yaml"
-        version, matrix = encode_qr(url)
-        png = render_png(matrix, scale=6, border=4)
-        qr_path = out_dir / "configs" / "qr" / f"{name}.png"
-        write_bytes(qr_path, png)
-        links[name] = {
-            "url": url,
-            "payload": url,
-            "qr_version": version,
-            "modules": len(matrix),
-            "sha256": digest(png),
-        }
-    write_text(
-        out_dir / "configs" / "qr" / "links.json",
-        json.dumps(links, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
-    )
-    return links
-
-
-def update_readme_markers(
-    readme_path: Path, counts: dict[str, int], qr_links: dict[str, dict[str, object]]
-) -> None:
+def update_readme_counts(readme_path: Path, counts: dict[str, int]) -> None:
     if not readme_path.is_file():
         return
     text = readme_path.read_text(encoding="utf-8")
@@ -336,23 +305,6 @@ def update_readme_markers(
 
     updated = re.sub(r"<!--count:([a-z0-9.]+)-->[0-9,]*", repl_count, text)
 
-    replacements = {
-        "standard-url": str(qr_links["standard"]["url"]),
-        "lite-url": str(qr_links["lite"]["url"]),
-    }
-
-    def repl_raw(match: re.Match[str]) -> str:
-        key = match.group(2)
-        if key not in replacements:
-            raise ValueError(f"unknown README raw marker: {key}")
-        return f"{match.group(1)}\n```text\n{replacements[key]}\n```\n{match.group(3)}"
-
-    updated = re.sub(
-        r"(<!--raw:([a-z0-9._-]+)-->).*?(<!--/raw:\2-->)",
-        repl_raw,
-        updated,
-        flags=re.DOTALL,
-    )
     write_text(readme_path, updated)
 
 
@@ -396,9 +348,6 @@ def generate(out_dir, inputs, p0, domains, ipcidrs, stats, mihomo_bin, mihomo_ve
         )
         write_text(out_dir / "configs" / filename, content)
 
-    # Encode the rule source URL; an install-config link forces a full profile.
-    qr_links = build_qr_codes(out_dir)
-
     counts = {
         "p0.total": len(p0["all"]),
         **{"p0." + key.replace("-", "."): len(p0[key]) for key in P0_GROUPS},
@@ -422,7 +371,7 @@ def generate(out_dir, inputs, p0, domains, ipcidrs, stats, mihomo_bin, mihomo_ve
     counts["lite.total"] = shared + counts["ads.lite"]
 
     shutil.copyfile(ROOT / "README.md", out_dir / "README.md")
-    update_readme_markers(out_dir / "README.md", counts, qr_links)
+    update_readme_counts(out_dir / "README.md", counts)
 
     outputs: dict[str, dict[str, object]] = {}
     for folder in ("rules", "configs"):
