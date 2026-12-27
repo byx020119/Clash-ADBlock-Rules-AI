@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/banner.png" width="100%" alt="Clash-ADBlock-Rules-AI 分流示例：Claude 经中转使用家宽出口，Muse 走美国节点，日常流量走香港节点" />
+</p>
+
 # Clash-ADBlock-Rules-AI
 
 **让不同应用走不同出口。** 例如，Claude 用节点 A，Muse 用节点 B，Siri 和推送跟随日常代理。每个专项都能单独选节点，mihomo 发起的专项 DNS 查询也跟随对应策略组。
