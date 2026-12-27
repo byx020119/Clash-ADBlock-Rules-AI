@@ -26,14 +26,14 @@
 **Standard 标准版**
 <!--raw:standard-url-->
 ```text
-https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml
+configs/standard.yaml
 ```
 <!--/raw:standard-url-->
 
 **Lite 轻量版**
 <!--raw:lite-url-->
 ```text
-https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml
+configs/lite.yaml
 ```
 <!--/raw:lite-url-->
 
@@ -42,14 +42,14 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 **Standard 标准版**
 <!--raw:standard-install-->
 ```text
-clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Fstandard.yaml
+configs/standard.yaml
 ```
 <!--/raw:standard-install-->
 
 **Lite 轻量版**
 <!--raw:lite-install-->
 ```text
-clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.com%2Fbyx020119%2FClash-ADBlock-Rules-AI%2Fmain%2Fconfigs%2Flite.yaml
+configs/lite.yaml
 ```
 <!--/raw:lite-install-->
 
@@ -91,8 +91,12 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
    点开刚导入配置的详情页，进入 **代理集合（`Airport`）**，将占位地址 `https://example.com/your-clash-subscription` 替换为你自己的机场 Clash 订阅地址并保存（若机场限制客户端 UA，可在节点来源中将下载身份切换为 `FlClash` 或 `Clash Verge`）。
    > **安全提醒**：请勿将包含个人订阅 Token、静态家宽账号或密码的配置文件上传到公开仓库。
 3. **（可选）叠加静态家宽落地与 Tailscale 登录**
-   - 如需给 Claude / Muse 使用静态住宅 IP 链式代理，编辑源码取消 `proxies` 中 `美国纯净家宽` 与 `Claude专用` 中的对应注释并按实际参数填写即可。
-   - 配置已内置 **`Tailnet`** 策略组与 `Tailscale` 节点。连上 Clash 后进入 **代理** 页面展开 `Tailnet`，给 `Tailscale` 测一次延迟并等待约 10–30 秒，旁边出现 **「登录」** 按钮后点击跳浏览器授权即可与代理分流共存（登录成功后公网测速显示超时属正常现象，直接访问 `100.x` 内网地址即可）。若仅偶尔访问内网，可取消 `idle-session-timeout: 300` 注释以在闲置 5 分钟后自动休眠省电（`clash.md >= 1.0.23`）。
+   - **静态家宽链式代理**：如需给 Claude / Muse 使用静态住宅 IP，编辑源码取消 `proxies` 中 `美国纯净家宽` 与 `Claude专用` 中的对应注释并按实际参数填写即可。
+   - **Tailscale 方式一：Auth Key 密钥登录（推荐，全版本通用、国内网络最稳）**
+     前往 Tailscale 网页后台 **Settings → Keys** 生成一条 Auth Key（`tskey-auth-...`，建议不勾选 Ephemeral 临时设备）。回到 Clash 打开当前配置的 **ⓘ → 节点 → `Tailscale`**，填入 **「登录密钥」**（或在底部的 **「编辑源码」** 中取消 `auth-key` 行注释填入）；若国内直连控制服务器握手慢，可同时取消 `dialer-proxy: 日常代理` 注释（或在图形页将前置代理设为 `日常代理`）。保存并重连 Clash 后，主动访问一次 Tailnet 里的 `100.x` 内网地址唤醒注册（首次约 10–15 秒，超时刷新重试即可）。
+   - **Tailscale 方式二：网页免密钥登录（`clash.md >= 1.0.22`）**
+     配置已内置 **`Tailnet`** 策略组。连上 Clash 后进入 **代理** 页面展开 `Tailnet`，给 `Tailscale` 测一次延迟并停留等待约 10–30 秒，节点旁（或节点详情页 **ⓘ**）出现 **「登录」** 按钮后点击跳浏览器授权即可。1.0.21 及更早版本可将 `log-level` 改为 `info`，访问一次 `100.x` 地址后在日志中找到 `https://login.tailscale.com/a/...` 链接并在浏览器打开授权。
+   - **使用提示**：未配置 `exit-node` 时，`Tailscale` 节点公网测速显示失败或超时属正常现象，直接访问 `100.x` 或 `*.ts.net` 内网设备即可；若仅偶尔访问内网，可取消 `idle-session-timeout: 300` 注释以在闲置 5 分钟后自动休眠省电（`clash.md >= 1.0.23`）。
 4. **选定策略组出口并开启防泄漏设置**
    - 进入 **代理** 页面：为 **`日常代理`** 选择低延迟主力节点，为 **`Claude专用`** 选择干净的美国 / 新加坡节点；`Muse专用` 和 `Siri与推送` 默认跟随 `Claude专用`，可随时独立切换。
    - 回到 **首页** 确认模式为「规则」并开启连接（iOS / macOS 上 `clash.md` 通过 Apple Packet Tunnel 原生接管全机流量，无需另行配置 `tun:`）。
