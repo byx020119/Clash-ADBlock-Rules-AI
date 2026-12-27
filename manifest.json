@@ -20,7 +20,7 @@
   "outputs": {
     "configs/lite.yaml": {
       "bytes": 12956,
-      "sha256": "03f89f6e9ba63d93fc6c8558897de352c9ad8c4b5ccb02cdad59ebd16f65f54a"
+      "sha256": "e0fd166e95b1e0e72bf1c3718a961b32f1e370d2a5c6faca47bf5a08a3710899"
     },
     "configs/qr/links.json": {
       "bytes": 831,
@@ -36,15 +36,15 @@
     },
     "configs/standalone-lite.yaml": {
       "bytes": 124329,
-      "sha256": "35ef75fb98936fa43faa8aa1db31c95e0c7a898a4f480f41a061ae1cac173f84"
+      "sha256": "837f883cb0008a3a245801769f4b7e2a8a3f78d9b5d6b01d30baaa080aef8807"
     },
     "configs/standalone-standard.yaml": {
       "bytes": 1980262,
-      "sha256": "0d69b0c9ad976ba91741283737ca361414290a9463a8c20ab44d6eee4ee70879"
+      "sha256": "58bcdee8b0e0f79a8e8712a7876ff5aa751b587caddbf126e5b0869c0eb0aca8"
     },
     "configs/standard.yaml": {
       "bytes": 13230,
-      "sha256": "85c4378777c60f7edc948206f17b0cbc273cd4592b167540b24e0ea9419c1664"
+      "sha256": "f0f21a277bf628ffbfa05303be2fccfd29c4796b6ddf0830deebeef8e27696b5"
     },
     "rules/domain/ads-lite.mrs": {
       "bytes": 5726,
@@ -162,6 +162,6 @@
       }
     },
     "repo": "byx020119/Shadowrocket-ADBlock-Rules-AI",
-    "revision": "c49ff374cf81eb9fbfb2e6178fc405fcde00cf21"
+    "revision": "2148d21eefbaf0c744fd15e8cc551ff28dad5447"
   }
 }
