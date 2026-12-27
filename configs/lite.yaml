@@ -30,30 +30,46 @@ dns:
     - 223.5.5.5
     - 119.29.29.29
   proxy-server-nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+    - 'https://dns.alidns.com/dns-query#DIRECT'
+    - 'https://doh.pub/dns-query#DIRECT'
   direct-nameserver:
-    - https://dns.alidns.com/dns-query
-    - https://doh.pub/dns-query
+    - 'https://dns.alidns.com/dns-query#DIRECT'
+    - 'https://doh.pub/dns-query#DIRECT'
   respect-rules: true
   nameserver:
-    - https://1.1.1.1/dns-query
-    - https://dns.google/dns-query
+    - 'https://1.1.1.1/dns-query#日常代理'
+    - 'https://dns.google/dns-query#日常代理'
   nameserver-policy:
+    # 与业务共用专项规则和策略组，优先于通用 DNS 分流
+    'rule-set:p0-claude,p0-claude-live':
+      - 'https://1.1.1.1/dns-query#Claude专用'
+      - 'https://dns.google/dns-query#Claude专用'
+    'rule-set:p0-muse,p0-muse-live':
+      - 'https://1.1.1.1/dns-query#Muse专用'
+      - 'https://dns.google/dns-query#Muse专用'
+    'rule-set:p0-siri3,p0-siri3-live':
+      - 'https://1.1.1.1/dns-query#Siri与推送'
+      - 'https://dns.google/dns-query#Siri与推送'
+    'rule-set:p0-telegram,p0-telegram-live':
+      - 'https://1.1.1.1/dns-query#Siri与推送'
+      - 'https://dns.google/dns-query#Siri与推送'
     '+.ts.net':
       - tailscale://Tailscale
     'rule-set:local-domain':
       - system
     'rule-set:overseas':
-      - https://1.1.1.1/dns-query
-      - https://dns.google/dns-query
+      - 'https://1.1.1.1/dns-query#日常代理'
+      - 'https://dns.google/dns-query#日常代理'
     'rule-set:cn-direct':
-      - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
+      - 'https://dns.alidns.com/dns-query#DIRECT'
+      - 'https://doh.pub/dns-query#DIRECT'
 
 proxy-providers:
   Airport:
     type: http
+    # 首次拉取订阅不能依赖尚未加载的节点
+    proxy: DIRECT
+    exclude-type: 'direct|dns|pass|compatible|reject|reject-drop'
     # 将下方示例链接替换为你自己的机场 Clash 订阅链接
     url: 'https://example.com/your-clash-subscription'
     interval: 86400
@@ -88,11 +104,13 @@ proxies:
 proxy-groups:
   - name: 日常代理
     type: select
+    empty-fallback: REJECT
     use:
       - Airport
 
   - name: Claude专用
     type: select
+    empty-fallback: REJECT
     proxies:
       - 日常代理
       # - 美国纯净家宽
@@ -101,6 +119,7 @@ proxy-groups:
 
   - name: Muse专用
     type: select
+    empty-fallback: REJECT
     proxies:
       - Claude专用
       - 日常代理
@@ -109,6 +128,7 @@ proxy-groups:
 
   - name: Siri与推送
     type: select
+    empty-fallback: REJECT
     proxies:
       - Claude专用
       - 日常代理
@@ -128,6 +148,181 @@ proxy-groups:
       - DIRECT
 
 rule-providers:
+  p0-claude:
+    type: inline
+    behavior: classical
+    payload:
+      - 'DOMAIN-SUFFIX,anthropic.com'
+      - 'DOMAIN-SUFFIX,claude.ai'
+      - 'DOMAIN-SUFFIX,claude.com'
+      - 'DOMAIN-SUFFIX,claudeusercontent.com'
+      - 'DOMAIN-SUFFIX,claude.app'
+      - 'DOMAIN-SUFFIX,clau.de'
+      - 'DOMAIN-SUFFIX,claudemcpclient.com'
+      - 'DOMAIN-SUFFIX,claudemcpcontent.com'
+      - 'DOMAIN-SUFFIX,claude.dev'
+      - 'DOMAIN-SUFFIX,claude.site'
+      - 'DOMAIN-SUFFIX,claudeacademy.com'
+      - 'DOMAIN-SUFFIX,claude.new'
+      - 'DOMAIN-SUFFIX,claudepages.dev'
+      - 'DOMAIN-SUFFIX,claudestudio.com'
+      - 'DOMAIN-SUFFIX,ant.dev'
+      - 'DOMAIN-SUFFIX,anthropic.team'
+      - 'DOMAIN-SUFFIX,antspace.dev'
+      - 'DOMAIN-SUFFIX,chatbotclaude.com'
+      - 'DOMAIN,api.anthropic.com'
+      - 'DOMAIN,platform.claude.com'
+      - 'DOMAIN,mcp-proxy.anthropic.com'
+      - 'DOMAIN,downloads.claude.ai'
+      - 'DOMAIN,bridge.claudeusercontent.com'
+      - 'DOMAIN-SUFFIX,code.claude.com'
+      - 'DOMAIN,servd-anthropic-website.b-cdn.net'
+      - 'DOMAIN,anthropic.com.cdn.cloudflare.net'
+      - 'DOMAIN,cdn.anthropic.com'
+      - 'DOMAIN,anthropic.auth0.com'
+      - 'DOMAIN,anthropic-com.ghost.io'
+      - 'DOMAIN-SUFFIX,us5.datadoghq.com'
+      - 'DOMAIN-SUFFIX,browser-intake-us5-datadoghq.com'
+      - 'DOMAIN-SUFFIX,us.sentry.io'
+      - 'DOMAIN-SUFFIX,sentry.io'
+      - 'DOMAIN-SUFFIX,statsigapi.net'
+      - 'DOMAIN-SUFFIX,siftscience.com'
+      - 'DOMAIN-KEYWORD,datadog'
+      - 'DOMAIN-KEYWORD,sentry'
+      - 'DOMAIN-KEYWORD,sift'
+      - 'DOMAIN-SUFFIX,intercom.io'
+      - 'DOMAIN-SUFFIX,intercomcdn.com'
+      - 'DOMAIN-SUFFIX,intercomassets.com'
+      - 'DOMAIN-SUFFIX,intercom-messenger.com'
+      - 'DOMAIN-SUFFIX,r.stripe.com'
+      - 'DOMAIN-SUFFIX,stripe.com'
+      - 'DOMAIN-SUFFIX,stripe.network'
+      - 'DOMAIN-SUFFIX,stripecdn.com'
+      - 'DOMAIN-SUFFIX,hcaptcha.com'
+      - 'DOMAIN,challenges.cloudflare.com'
+      - 'DOMAIN-SUFFIX,withpersona.com'
+      - 'DOMAIN-SUFFIX,frompersona.com'
+      - 'DOMAIN,maps.googleapis.com'
+      - 'DOMAIN-SUFFIX,yoti.com'
+      - 'DOMAIN-SUFFIX,usefathom.com'
+      - 'DOMAIN,fcmtoken.googleapis.com'
+      - 'IP-CIDR,34.8.0.0/16,no-resolve'
+      - 'IP-CIDR,160.79.104.0/21,no-resolve'
+      - 'IP-CIDR,153.61.208.0/20,no-resolve'
+      - 'IP-CIDR,153.61.224.0/22,no-resolve'
+      - 'IP-CIDR6,2607:6bc0::/32,no-resolve'
+      - 'IP-ASN,399358,no-resolve'
+  p0-claude-live:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/claude.list
+    interval: 86400
+  p0-muse:
+    type: inline
+    behavior: classical
+    payload:
+      - 'DOMAIN-SUFFIX,muse.ai'
+      - 'DOMAIN-SUFFIX,museai.com'
+      - 'DOMAIN-SUFFIX,meta.ai'
+      - 'DOMAIN-SUFFIX,meta.com'
+      - 'DOMAIN-SUFFIX,atmeta.com'
+      - 'DOMAIN-SUFFIX,metaaivm.com'
+      - 'DOMAIN-SUFFIX,metaaiusercontent.com'
+      - 'DOMAIN-SUFFIX,ecto1usercontent.com'
+      - 'DOMAIN,hatch.ecto1.ai'
+      - 'DOMAIN,node.hatch.one'
+      - 'DOMAIN,meta.privacy-gateway.cloudflare.com'
+      - 'DOMAIN,meta.hpke-keys.privacy-gateway.cloudflare.com'
+      - 'DOMAIN,meta-ohttp-relay-prod.fastly-edge.com'
+      - 'DOMAIN,meta-ohttp-config-prod.fastly-edge.com'
+      - 'DOMAIN-SUFFIX,facebook.com'
+      - 'DOMAIN-SUFFIX,facebook.net'
+      - 'DOMAIN-SUFFIX,fbcdn.net'
+      - 'DOMAIN-SUFFIX,fb.com'
+      - 'DOMAIN-SUFFIX,fbsbx.com'
+      - 'DOMAIN-SUFFIX,fbpigeon.com'
+      - 'DOMAIN-SUFFIX,instagram.com'
+      - 'DOMAIN-SUFFIX,cdninstagram.com'
+      - 'DOMAIN-SUFFIX,whatsapp.com'
+      - 'DOMAIN-SUFFIX,whatsapp.net'
+      - 'DOMAIN,auth.meta.com'
+      - 'DOMAIN,ep7.facebook.com'
+      - 'DOMAIN,ai.developer.meta.com'
+      - 'DOMAIN,ai.meta.com'
+      - 'DOMAIN,aidemos.meta.com'
+      - 'DOMAIN,developer.meta.com'
+      - 'DOMAIN,llama.developer.meta.com'
+      - 'DOMAIN-SUFFIX,llama.com'
+      - 'DOMAIN-SUFFIX,llamameta.net'
+  p0-muse-live:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/muse.list
+    interval: 86400
+  p0-siri3:
+    type: inline
+    behavior: classical
+    payload:
+      - 'DOMAIN,guzzoni.apple.com'
+      - 'DOMAIN-SUFFIX,smoot.apple.com'
+      - 'DOMAIN,apple-relay.apple.com'
+      - 'DOMAIN-SUFFIX,apple-relay.apple.com'
+      - 'DOMAIN,apple-relay.cloudflare.com'
+      - 'DOMAIN-SUFFIX,apple-relay.cloudflare.com'
+      - 'DOMAIN,apple-relay.fastly-edge.com'
+      - 'DOMAIN-SUFFIX,apple-relay.fastly-edge.com'
+      - 'DOMAIN,cp4.cloudflare.com'
+      - 'DOMAIN,apple-relay.mask.apple-dns.net'
+      - 'DOMAIN-SUFFIX,apple-relay.mask.apple-dns.net'
+      - 'DOMAIN,gspe1-ssl.ls.apple.com'
+      - 'DOMAIN-KEYWORD,apple-relay'
+      - 'DOMAIN-SUFFIX,mask.icloud.com'
+      - 'DOMAIN-SUFFIX,mask-h2.icloud.com'
+      - 'DOMAIN,mask-api.icloud.com'
+      - 'DOMAIN,mask-api.fe.apple-dns.net'
+      - 'DOMAIN,mask-api.fe2.apple-dns.net'
+      - 'DOMAIN,mask-t.apple-dns.net'
+      - 'DOMAIN-SUFFIX,mask.apple-dns.net'
+      - 'DOMAIN,gateway.icloud.com'
+      - 'DOMAIN-KEYWORD,apple-intelligence'
+      - 'DOMAIN,seed.siri.apple.com'
+      - 'DOMAIN,seed-sequoia.siri.apple.com'
+      - 'DOMAIN,seed-swallow.siri.apple.com'
+      - 'DOMAIN,api-siri-prod.apple.com'
+      - 'DOMAIN-SUFFIX,siri.apple.com'
+      - 'DOMAIN-SUFFIX,siri.com'
+      - 'DOMAIN,probe.icloud.com'
+      - 'DOMAIN,metrics.icloud.com'
+      - 'DOMAIN,apple-carry-relay.cloudflare.com'
+      - 'DOMAIN,apple-relay.akamaized.net'
+  p0-siri3-live:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri3.list
+    interval: 86400
+  p0-telegram:
+    type: inline
+    behavior: classical
+    payload:
+      - 'DOMAIN-SUFFIX,push.apple.com'
+      - 'IP-CIDR,17.249.0.0/16,no-resolve'
+      - 'IP-CIDR,17.252.0.0/16,no-resolve'
+      - 'IP-CIDR,17.57.144.0/22,no-resolve'
+      - 'IP-CIDR,17.188.128.0/18,no-resolve'
+      - 'IP-CIDR,17.188.20.0/23,no-resolve'
+      - 'IP-CIDR6,2620:149:a44::/48,no-resolve'
+      - 'IP-CIDR6,2403:300:a42::/48,no-resolve'
+      - 'IP-CIDR6,2403:300:a51::/48,no-resolve'
+      - 'IP-CIDR6,2a01:b740:a42::/48,no-resolve'
+  p0-telegram-live:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/telegram.list
+    interval: 86400
   local-domain:
     type: http
     behavior: domain
@@ -139,30 +334,6 @@ rule-providers:
     behavior: ipcidr
     format: mrs
     url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/ipcidr/local.mrs
-    interval: 86400
-  p0-claude:
-    type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/claude.list
-    interval: 86400
-  p0-muse:
-    type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/muse.list
-    interval: 86400
-  p0-siri3:
-    type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri3.list
-    interval: 86400
-  p0-telegram:
-    type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/telegram.list
     interval: 86400
   ads-lite:
     type: http
@@ -184,6 +355,24 @@ rule-providers:
     interval: 86400
 
 rules:
+  # 专项优先。第二条拒绝不支持 UDP 等情况下的越级回退
+  - RULE-SET,p0-claude,Claude专用
+  - RULE-SET,p0-claude,REJECT
+  - RULE-SET,p0-claude-live,Claude专用
+  - RULE-SET,p0-claude-live,REJECT
+  - RULE-SET,p0-muse,Muse专用
+  - RULE-SET,p0-muse,REJECT
+  - RULE-SET,p0-muse-live,Muse专用
+  - RULE-SET,p0-muse-live,REJECT
+  - RULE-SET,p0-siri3,Siri与推送
+  - RULE-SET,p0-siri3,REJECT
+  - RULE-SET,p0-siri3-live,Siri与推送
+  - RULE-SET,p0-siri3-live,REJECT
+  - RULE-SET,p0-telegram,Siri与推送
+  - RULE-SET,p0-telegram,REJECT
+  - RULE-SET,p0-telegram-live,Siri与推送
+  - RULE-SET,p0-telegram-live,REJECT
+
   # Tailscale 内网与 MagicDNS（已配合 fake-ip-filter 与 tailscale:// 解析真实 100.x IP）
   - DOMAIN-SUFFIX,ts.net,Tailnet
   - IP-CIDR,100.64.0.0/10,Tailnet,no-resolve
@@ -192,17 +381,12 @@ rules:
   - RULE-SET,local-domain,DIRECT
   - RULE-SET,local-ip,DIRECT,no-resolve
 
-  # P0 专项优先代理（支持分服务独立切节点）
-  - RULE-SET,p0-claude,Claude专用
-  - RULE-SET,p0-muse,Muse专用
-  - RULE-SET,p0-siri3,Siri与推送
-  - RULE-SET,p0-telegram,Siri与推送
-
   # 广告拦截
   - RULE-SET,ads-lite,广告拦截
 
   # 海外例外（优先于国内白名单）
   - RULE-SET,overseas,日常代理
+  - RULE-SET,overseas,REJECT
 
   # 双源核验国内业务直连（含精准根域、媒体 CDN 与苹果国内基础服务）
   - RULE-SET,cn-direct,DIRECT
@@ -210,3 +394,4 @@ rules:
   # 兜底
   - GEOIP,CN,DIRECT
   - MATCH,日常代理
+  - MATCH,REJECT

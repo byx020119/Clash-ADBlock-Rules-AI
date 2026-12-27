@@ -8,7 +8,10 @@
 
 ## 扫码导入（推荐远程 MRS 热更新版）
 
-首次使用建议选择 **Standard**。用 iPhone 相机扫码，或在 **Clash（`clash.md`）→ 配置 → 右上角 ＋ → 扫二维码** 中扫描下方二维码，弹窗确认添加即可（二维码内置 `clash://install-config?rules=original&url=...`，会自动保持原始规则与防泄漏 DNS 不被覆盖）。
+> [!IMPORTANT]
+> **已在使用旧版的用户，请先备份个人订阅地址和本地修改，再更新整份 YAML 或重新扫码。** 单独刷新规则集无法更新 DNS、策略组和专项保护。导入后检查 `Airport` 地址与各组选项，重连并清空 DNS 和 Fake-IP 缓存。以下行为使用 mihomo v1.19.36 验证，客户端需保留原始规则和 DNS 设置。
+
+首次使用建议选择 **Standard**。用 iPhone 相机扫码，或在 **Clash（`clash.md`）→ 配置 → 右上角 ＋ → 扫二维码** 中扫描下方二维码，弹窗确认添加即可（二维码内置 `clash://install-config?rules=original&url=...`）。
 
 | **Standard 标准版（推荐）** | **Lite 轻量版** |
 | :---: | :---: |
@@ -16,7 +19,7 @@
 | [`configs/standard.yaml`](configs/standard.yaml) | [`configs/lite.yaml`](configs/lite.yaml) |
 | 精确广告主机 + 广告后缀 + IPv4 拦截（`.mrs` 压缩加载） | 仅拦截经双源复核的精确广告主机，误拦风险最低 |
 
-> **导入后唯一必填项**：配置不含任何节点，导入后请到这份配置的 **代理集合（`proxy-providers` → `Airport`）** 中，将占位地址 `https://example.com/your-clash-subscription` 替换为你自己的机场 Clash 订阅链接并保存。在 `clash.md` 中修改过链接后，App 会保留你的本地机场地址不被覆盖，同时底层所有 `.mrs` 与 `.list` 规则集仍会每天自动热更新。
+> **导入后请填写订阅地址**。配置不含机场节点，请到这份配置的 **代理集合（`proxy-providers` → `Airport`）** 中，将占位地址 `https://example.com/your-clash-subscription` 替换为你自己的机场 Clash 订阅链接并保存。机场订阅默认直连下载，请使用本地网络能直接访问的 HTTPS 地址。若订阅只能通过代理访问，需为 `Airport.proxy` 指定独立可用的引导节点，避免依赖该订阅自身。
 
 <details>
 <summary>同一台手机复制订阅链接，或下载离线独立内联版（Standalone）</summary>
@@ -53,9 +56,10 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
 ```
 <!--/raw:lite-install-->
 
-### 离线 / 零外链备用：独立内联版（Standalone）
+### 独立内联版（Standalone）
 
-如果所处网络不方便直接拉取 GitHub 规则集，或希望将全部规则打包在单文件中离线使用，可选用独立内联版（所有规则均以 `type: inline` 内置，不依赖外部 `rule-providers`）：
+如果所处网络不方便直接拉取 GitHub 规则集，或希望将全部规则打包在单文件中离线使用，可选用独立内联版。此版本内置全部规则集，首次使用仍需准备机场订阅、GeoIP 和 ASN 数据。
+
 
 - **Standalone Standard**：[`configs/standalone-standard.yaml`](configs/standalone-standard.yaml)
 - **Standalone Lite**：[`configs/standalone-lite.yaml`](configs/standalone-lite.yaml)
@@ -101,19 +105,35 @@ clash://install-config?rules=original&url=https%3A%2F%2Fraw.githubusercontent.co
    - 进入 **代理** 页面：为 **`日常代理`** 选择低延迟主力节点，为 **`Claude专用`** 选择干净的美国 / 新加坡节点；`Muse专用` 和 `Siri与推送` 默认跟随 `Claude专用`，可随时独立切换。
    - 回到 **首页** 确认模式为「规则」并开启连接（iOS / macOS 上 `clash.md` 通过 Apple Packet Tunnel 原生接管全机流量，无需另行配置 `tun:`）。
    - 建议在 **更多 → 客户端设置** 中开启 **「不让网页查到真实 IP」**（拦截 STUN 防止 WebRTC 泄漏真实公网 IP；网页音视频通话异常时可临时关闭），若使用不支持 UDP 的节点可将 **「UDP 兜底」** 设为 **「拒绝 QUIC」**。
-   - 首次切换配置后，到 **更多 → DNS → DNS 查询** 依次点击「清空 DNS 缓存」与「清空 Fake-IP 缓存」即可完成验收。
+   - 首次切换配置后，到 **更多 → DNS → DNS 查询** 依次点击「清空 DNS 缓存」与「清空 Fake-IP 缓存」。连接后查看日志，确认 `api.anthropic.com` 命中 `Claude专用`、`auth.meta.com` 命中 `Muse专用`，并检查两组实际选中的节点。
 
 ---
 
 ## 分流顺序与 DNS 设计
 
 ```text
-Tailnet（Tailscale 内网）→ 本地与私网直连 → 专项代理（Claude / Muse / Siri 3 / Telegram）→ 广告拦截 → 海外例外 → 国内业务直连 → GEOIP,CN,DIRECT → MATCH,日常代理
+五个专项 → Tailnet → 本地与私网 → 广告 → 海外例外 → 国内白名单 → GEOIP,CN → 日常代理
 ```
 
-- **精准复刻 V2 语义**：国内白名单转换为 mihomo `domain` 格式时严格区分精确根域（如 `hupu.com`）与后缀匹配（如 `+.douyin.com`），避免误放行广告子域；海外例外优先于国内白名单。
-- **Fake-IP + 双层 DoH 防泄漏**：默认启用 `fake-ip` 与 `respect-rules: true`，国内直连走阿里 / 腾讯 DoH，海外例外与未命中域名走 Cloudflare / Google DoH；`fake-ip-filter` 不包含 `*.ls.apple.com` 以兼顾 Apple Intelligence 定位，同时将 `+.ts.net` 排除出 Fake-IP 并通过 `tailscale://Tailscale` 解析真实 `100.x` 地址，避免 iOS 客户端访问 Tailscale 内网 HTTPS 服务时触发假地址 TLS 报错。
-- **单源自动同步**：日常只需维护上游 [Shadowrocket-ADBlock-Rules-AI](https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI)，本仓库会在每天上午 10:47（CST）自动拉取最新改动、编译 `.mrs`、校验二维码并通过回归测试后发布。
+| 请求 | 业务策略 | mihomo 发起域名查询时的 DNS 出口 |
+| --- | --- | --- |
+| Claude / Claude Code | Claude专用 | Cloudflare、Google DoH 经 Claude专用 |
+| Meta Muse | Muse专用 | Cloudflare、Google DoH 经 Muse专用 |
+| 二代 Siri、三代 Siri、Telegram 的 APNs 推送 | Siri与推送 | Cloudflare、Google DoH 经 Siri与推送 |
+| 国内白名单 | DIRECT | 阿里、腾讯 DoH 直连 |
+| 海外例外、未分类域名 | 日常代理，未分类目标命中 GEOIP CN 时直连 | Cloudflare、Google DoH 经日常代理 |
+
+- **专项优先**。Siri 三代规则包含二代，构建时核对包含关系和五项合集。业务分流和 DNS 按同一顺序匹配。私网与 Tailscale 保留各自的本地解析和 MagicDNS 设置。
+- **失效保护**。没有可用订阅缓存且节点组为空时，日常代理和专项拒绝连接。若所选节点不支持 UDP，专项拒绝该数据包，防止继续匹配国内直连或其他出口。支持 TCP 回退的应用可以重新发起 TCP 连接。订阅中的直连类型已过滤。
+- **选组与缓存**。Claude 默认跟随日常代理，Muse 和 Siri与推送默认跟随 Claude。需要固定出口时请手动选定稳定节点，切换后重连并清理缓存。策略组相同无法保证轮换节点的公网 IP 固定。Fake-IP 下部分域名由代理远端解析，应用自带的加密 DNS 和未识别的裸 IP 也可能绕过域名策略。
+- **解析引导**。代理节点域名和直连请求使用国内 DoH。引导解析使用阿里、腾讯 DNS。内核提示 classical 规则集在 DNS 中仅匹配域名属于预期行为，IP、ASN 仍参与业务分流。
+
+## 更新方式
+
+[同步任务](.github/workflows/sync-clash.yml)计划每天北京时间 10:47 从 Shadowrocket 正式版构建。GitHub 可能延迟执行，实际来源提交见 [manifest.json](manifest.json)。
+
+- **远程版**内置发布时的完整专项快照，远程列表按 24 小时间隔检查新增规则。即使首次下载失败或返回空文件，内置专项仍生效。国内直连、广告等 MRS 随远程规则集更新，首次使用需要成功加载规则集。
+- **上游删除或调整已内置的专项时，请刷新整份 YAML**，仅更新远程列表会保留旧快照。独立内联版的所有规则都随整份 YAML 刷新。
 
 ---
 

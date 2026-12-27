@@ -23,6 +23,14 @@ TARGET_REPO = "byx020119/Clash-ADBlock-Rules-AI"
 TARGET_BRANCH = "main"
 PLACEHOLDER_SUBSCRIPTION_URL = "https://example.com/your-clash-subscription"
 
+# Siri 3 is verified to be a superset of Siri 2 before rendering.
+P0_ROUTES = (
+    ("claude", "Claude专用"),
+    ("muse", "Muse专用"),
+    ("siri3", "Siri与推送"),
+    ("telegram", "Siri与推送"),
+)
+DAILY = "日常代理"
 P0_NAMES = ("siri2", "siri3", "muse", "telegram", "claude", "all")
 UPSTREAM_FILES = (
     "standard.conf",
@@ -209,6 +217,13 @@ def clash_install_url(config_url: str) -> str:
     return f"clash://install-config?rules=original&url={quote(config_url, safe='')}"
 
 
+def overseas_doh(group: str, indent: int) -> list[str]:
+    return [
+        " " * indent + "- " + yaml_quote(f"https://{host}/dns-query#{group}")
+        for host in ("1.1.1.1", "dns.google")
+    ]
+
+
 def render_config(
     *,
     profile: str,
@@ -221,6 +236,27 @@ def render_config(
     check(profile in ("lite", "standard"), f"unknown profile: {profile}")
     mode_label = "Standalone (Inline)" if standalone else "Remote MRS"
     raw_base = f"https://raw.githubusercontent.com/{TARGET_REPO}/{TARGET_BRANCH}"
+
+    # Keep the shipped snapshot independent of the download, even on a 200
+    # response containing a partial list. Live lists can add coverage immediately.
+    p0_dns = []
+    p0_rules = []
+    p0_providers = []
+    for service, group in P0_ROUTES:
+        name = f"p0-{service}"
+        names = [name]
+        p0_providers.extend(render_inline_provider(name, "classical", p0[service]))
+        if not standalone:
+            names.append(f"{name}-live")
+            p0_providers.extend(render_http_provider(
+                names[-1], "classical", "text", f"{raw_base}/rules/p0/{service}.list"
+            ))
+        p0_dns.append(f"    'rule-set:{','.join(names)}':")
+        p0_dns.extend(overseas_doh(group, 6))
+        for provider in names:
+            p0_rules.append(f"  - RULE-SET,{provider},{group}")
+            # mihomo skips an outbound without UDP support. Never continue to CN/GEOIP.
+            p0_rules.append(f"  - RULE-SET,{provider},REJECT")
 
     header = [
         f"# Clash / mihomo Routes / V2 / {profile} ({mode_label})",
@@ -255,30 +291,33 @@ def render_config(
         "    - 223.5.5.5",
         "    - 119.29.29.29",
         "  proxy-server-nameserver:",
-        "    - https://dns.alidns.com/dns-query",
-        "    - https://doh.pub/dns-query",
+        "    - 'https://dns.alidns.com/dns-query#DIRECT'",
+        "    - 'https://doh.pub/dns-query#DIRECT'",
         "  direct-nameserver:",
-        "    - https://dns.alidns.com/dns-query",
-        "    - https://doh.pub/dns-query",
+        "    - 'https://dns.alidns.com/dns-query#DIRECT'",
+        "    - 'https://doh.pub/dns-query#DIRECT'",
         "  respect-rules: true",
         "  nameserver:",
-        "    - https://1.1.1.1/dns-query",
-        "    - https://dns.google/dns-query",
+        *overseas_doh(DAILY, 4),
         "  nameserver-policy:",
+        "    # 与业务共用专项规则和策略组，优先于通用 DNS 分流",
+        *p0_dns,
         "    '+.ts.net':",
         "      - tailscale://Tailscale",
         "    'rule-set:local-domain':",
         "      - system",
         "    'rule-set:overseas':",
-        "      - https://1.1.1.1/dns-query",
-        "      - https://dns.google/dns-query",
+        *overseas_doh(DAILY, 6),
         "    'rule-set:cn-direct':",
-        "      - https://dns.alidns.com/dns-query",
-        "      - https://doh.pub/dns-query",
+        "      - 'https://dns.alidns.com/dns-query#DIRECT'",
+        "      - 'https://doh.pub/dns-query#DIRECT'",
         "",
         "proxy-providers:",
         "  Airport:",
         "    type: http",
+        "    # 首次拉取订阅不能依赖尚未加载的节点",
+        "    proxy: DIRECT",
+        "    exclude-type: 'direct|dns|pass|compatible|reject|reject-drop'",
         "    # 将下方示例链接替换为你自己的机场 Clash 订阅链接",
         f"    url: '{PLACEHOLDER_SUBSCRIPTION_URL}'",
         "    interval: 86400",
@@ -313,11 +352,13 @@ def render_config(
         "proxy-groups:",
         "  - name: 日常代理",
         "    type: select",
+        "    empty-fallback: REJECT",
         "    use:",
         "      - Airport",
         "",
         "  - name: Claude专用",
         "    type: select",
+        "    empty-fallback: REJECT",
         "    proxies:",
         "      - 日常代理",
         "      # - 美国纯净家宽",
@@ -326,6 +367,7 @@ def render_config(
         "",
         "  - name: Muse专用",
         "    type: select",
+        "    empty-fallback: REJECT",
         "    proxies:",
         "      - Claude专用",
         "      - 日常代理",
@@ -334,6 +376,7 @@ def render_config(
         "",
         "  - name: Siri与推送",
         "    type: select",
+        "    empty-fallback: REJECT",
         "    proxies:",
         "      - Claude专用",
         "      - 日常代理",
@@ -355,16 +398,12 @@ def render_config(
         "rule-providers:",
     ]
 
-    providers: list[str] = []
+    providers: list[str] = p0_providers
     ad_domain_key = "ads-standard" if profile == "standard" else "ads-lite"
 
     if standalone:
         providers.extend(render_inline_provider("local-domain", "domain", domains["local"]))
         providers.extend(render_inline_provider("local-ip", "ipcidr", ipcidrs["local"]))
-        providers.extend(render_inline_provider("p0-claude", "classical", p0["claude"]))
-        providers.extend(render_inline_provider("p0-muse", "classical", p0["muse"]))
-        providers.extend(render_inline_provider("p0-siri3", "classical", p0["siri3"]))
-        providers.extend(render_inline_provider("p0-telegram", "classical", p0["telegram"]))
         providers.extend(
             render_inline_provider(ad_domain_key, "domain", domains[ad_domain_key])
         )
@@ -387,15 +426,6 @@ def render_config(
                 "local-ip", "ipcidr", "mrs", f"{raw_base}/rules/ipcidr/local.mrs"
             )
         )
-        for svc in ("claude", "muse", "siri3", "telegram"):
-            providers.extend(
-                render_http_provider(
-                    f"p0-{svc}",
-                    "classical",
-                    "text",
-                    f"{raw_base}/rules/p0/{svc}.list",
-                )
-            )
         providers.extend(
             render_http_provider(
                 ad_domain_key,
@@ -427,6 +457,9 @@ def render_config(
     rule_lines = [
         "",
         "rules:",
+        "  # 专项优先。第二条拒绝不支持 UDP 等情况下的越级回退",
+        *p0_rules,
+        "",
         "  # Tailscale 内网与 MagicDNS（已配合 fake-ip-filter 与 tailscale:// 解析真实 100.x IP）",
         "  - DOMAIN-SUFFIX,ts.net,Tailnet",
         "  - IP-CIDR,100.64.0.0/10,Tailnet,no-resolve",
@@ -434,12 +467,6 @@ def render_config(
         "  # 本地与私网直连",
         "  - RULE-SET,local-domain,DIRECT",
         "  - RULE-SET,local-ip,DIRECT,no-resolve",
-        "",
-        "  # P0 专项优先代理（支持分服务独立切节点）",
-        "  - RULE-SET,p0-claude,Claude专用",
-        "  - RULE-SET,p0-muse,Muse专用",
-        "  - RULE-SET,p0-siri3,Siri与推送",
-        "  - RULE-SET,p0-telegram,Siri与推送",
         "",
         "  # 广告拦截",
         f"  - RULE-SET,{ad_domain_key},广告拦截",
@@ -452,6 +479,7 @@ def render_config(
             "",
             "  # 海外例外（优先于国内白名单）",
             "  - RULE-SET,overseas,日常代理",
+            "  - RULE-SET,overseas,REJECT",
             "",
             "  # 双源核验国内业务直连（含精准根域、媒体 CDN 与苹果国内基础服务）",
             "  - RULE-SET,cn-direct,DIRECT",
@@ -459,6 +487,7 @@ def render_config(
             "  # 兜底",
             "  - GEOIP,CN,DIRECT",
             "  - MATCH,日常代理",
+            "  - MATCH,REJECT",
             "",
         ]
     )
@@ -584,7 +613,15 @@ def build(
         set(combined_p0) == set(p0["all"]) and len(combined_p0) == len(p0["all"]),
         "P0 list union drift",
     )
-    check(len(std_sections["P0"]) == len(p0["all"]), "conf P0 count mismatch")
+    expected_p0 = set()
+    for item in combined_p0:
+        kind, value, *flags = item.split(",")
+        expected_p0.add(",".join([kind, value, "PROXY", *flags]))
+    check(
+        len(std_sections["P0"]) == len(expected_p0)
+        and set(std_sections["P0"]) == expected_p0,
+        "conf P0 rules or actions differ from the service lists",
+    )
 
     local_domains, local_ips = split_domain_and_ip(std_sections["local"], "DIRECT")
     overseas_domains, overseas_ips = split_domain_and_ip(

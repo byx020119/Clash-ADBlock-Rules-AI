@@ -296,9 +296,16 @@ class ConverterUnitTests(unittest.TestCase):
                     parsed["dns"]["nameserver-policy"]["+.ts.net"],
                     ["tailscale://Tailscale"],
                 )
-                self.assertEqual(parsed["rules"][-2:], ["GEOIP,CN,DIRECT", "MATCH,日常代理"])
+                self.assertEqual(parsed["rules"][-3:], ["GEOIP,CN,DIRECT", "MATCH,日常代理", "MATCH,REJECT"])
             for name in ("standard", "lite"):
                 _verify_png((out / "configs" / "qr" / f"{name}.png").read_bytes())
+
+            # A same-size change to the merged rules must fail the build.
+            (src / "lists/claude.list").write_text("DOMAIN-SUFFIX,other.example\n")
+            all_path = src / "lists/all.list"
+            all_path.write_text(all_path.read_text().replace("claude.ai", "other.example"))
+            with self.assertRaisesRegex(ValueError, "conf P0"):
+                bc.build(out, source_dir=src, update_readme=False)
 
 
 @unittest.skipUnless(
@@ -379,7 +386,17 @@ class BuiltArtifactTests(unittest.TestCase):
         # P0 Claude rules
         self.assertIn("DOMAIN-SUFFIX,claude.ai", claude_lines)
         self.assertIn("IP-ASN,399358,no-resolve", claude_lines)
-        self.assertEqual(self.manifest["counts"]["p0.total"], 135)
+        def service(key):
+            return set((ROOT / f"rules/p0/{key}.list").read_text("utf-8").splitlines())
+
+        self.assertLessEqual(service("siri2"), service("siri3"))
+        self.assertIn("DOMAIN,guzzoni.apple.com", service("siri2"))
+        self.assertIn("DOMAIN,seed.siri.apple.com", service("siri3"))
+        self.assertIn("DOMAIN,auth.meta.com", service("muse"))
+        self.assertIn("DOMAIN-SUFFIX,push.apple.com", service("telegram"))
+        self.assertIn("DOMAIN,api.anthropic.com", claude_lines)
+        self.assertEqual(service("all"), set.union(*(service(k) for k, _ in bc.P0_ROUTES)))
+        self.assertEqual(self.manifest["counts"]["p0.total"], len(service("all")))
 
     def test_all_yaml_configs_parse_and_keep_priority_order(self) -> None:
         for name in (
@@ -402,8 +419,18 @@ class BuiltArtifactTests(unittest.TestCase):
                 dns = data["dns"]
                 self.assertEqual(dns["enhanced-mode"], "fake-ip")
                 self.assertTrue(dns["respect-rules"])
-                self.assertIn("https://dns.alidns.com/dns-query", dns["direct-nameserver"])
-                self.assertIn("https://1.1.1.1/dns-query", dns["nameserver"])
+                domestic = [f"https://{h}/dns-query#DIRECT" for h in ("dns.alidns.com", "doh.pub")]
+                policy = dns["nameserver-policy"]
+                self.assertEqual(dns["direct-nameserver"], domestic)
+                self.assertEqual(dns["proxy-server-nameserver"], domestic)
+                self.assertEqual(policy["rule-set:cn-direct"], domestic)
+                self.assertNotIn("fallback", dns)
+
+                def remote(group):
+                    return [f"https://{h}/dns-query#{group}" for h in ("1.1.1.1", "dns.google")]
+
+                self.assertEqual(dns["nameserver"], remote("日常代理"))
+                self.assertEqual(policy["rule-set:overseas"], remote("日常代理"))
                 self.assertNotIn("*.ls.apple.com", dns["fake-ip-filter"])
                 self.assertIn("+.ts.net", dns["fake-ip-filter"])
                 self.assertEqual(
@@ -435,14 +462,44 @@ class BuiltArtifactTests(unittest.TestCase):
                     "广告拦截",
                 ):
                     self.assertIn(expected, groups_by_name)
+                airport = data["proxy-providers"]["Airport"]
+                self.assertEqual(airport["proxy"], "DIRECT")
+                self.assertIn("direct", airport["exclude-type"].split("|"))
+                for group in ("日常代理", "Claude专用", "Muse专用", "Siri与推送"):
+                    spec = groups_by_name[group]
+                    self.assertEqual(spec["empty-fallback"], "REJECT")
+                    self.assertEqual(spec["use"], ["Airport"])
+                    self.assertLessEqual(set(spec.get("proxies", [])), {"日常代理", "Claude专用"})
+
                 tailnet = groups_by_name["Tailnet"]
                 self.assertEqual(tailnet["type"], "select")
                 self.assertEqual(tailnet["proxies"][0], "Tailscale")
 
                 # Exact priority order
                 rules = data["rules"]
+                first = []
+                routes = [("claude", "Claude专用"), ("muse", "Muse专用"),
+                          ("siri3", "Siri与推送"), ("telegram", "Siri与推送")]
+                providers = data["rule-providers"]
+                for i, (svc, group) in enumerate(routes):
+                    key = "p0-" + svc
+                    items = (ROOT / f"rules/p0/{svc}.list").read_text("utf-8").splitlines()
+                    self.assertEqual(providers[key], {
+                        "type": "inline", "behavior": "classical", "payload": items,
+                    })
+                    keys = [key]
+                    if not name.startswith("standalone-"):
+                        keys.append(key + "-live")
+                        live = providers[keys[-1]]
+                        self.assertEqual(live["type"], "http")
+                        self.assertTrue(live["url"].endswith(f"/rules/p0/{svc}.list"))
+                    self.assertEqual(policy_keys[i], "rule-set:" + ",".join(keys))
+                    self.assertEqual(policy[policy_keys[i]], remote(group))
+                    for k in keys:
+                        first.extend([f"RULE-SET,{k},{group}", f"RULE-SET,{k},REJECT"])
+                self.assertEqual(rules[:len(first)], first)
                 self.assertEqual(
-                    rules[:2],
+                    rules[len(first):len(first)+2],
                     [
                         "DOMAIN-SUFFIX,ts.net,Tailnet",
                         "IP-CIDR,100.64.0.0/10,Tailnet,no-resolve",
@@ -469,7 +526,7 @@ class BuiltArtifactTests(unittest.TestCase):
                     rules.index("RULE-SET,overseas,日常代理"),
                     rules.index("RULE-SET,cn-direct,DIRECT"),
                 )
-                self.assertEqual(rules[-2:], ["GEOIP,CN,DIRECT", "MATCH,日常代理"])
+                self.assertEqual(rules[-3:], ["GEOIP,CN,DIRECT", "MATCH,日常代理", "MATCH,REJECT"])
 
 
 if __name__ == "__main__":
