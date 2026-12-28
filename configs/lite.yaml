@@ -159,6 +159,14 @@ proxy-groups:
       - REJECT
       - DIRECT
 
+  # 全局模式直接选择节点，不引用规则模式的策略组。
+  - name: GLOBAL
+    type: select
+    include-all: true
+    exclude-type: 'direct|dns|pass|passrule|rematch|compatible|reject|rejectdrop|reject-drop|tailscale'
+    exclude-filter: '(?i)^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|Tailscale)$|套餐到期|套餐重置|订阅获取时间|剩余流量|流量重置|到期时间'
+    empty-fallback: REJECT
+
 rule-providers:
   p0-claude-bb8ab68d7a6e:
     type: inline

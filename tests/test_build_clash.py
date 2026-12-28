@@ -347,7 +347,10 @@ class BuiltArtifactTests(unittest.TestCase):
 
                 # The client binds node sources without changing the rule scheme.
                 groups_by_name = {g["name"]: g for g in data["proxy-groups"]}
+                self.assertEqual(sum(g["name"] == "GLOBAL" for g in data["proxy-groups"]), 1)
+                self.assertFalse(any("GLOBAL" in r.split(",") for r in data["rules"]))
                 options = {
+                    "GLOBAL": [],
                     "日常代理": [],
                     "Claude专用": ["日常代理"],
                     "Muse专用": ["Claude专用", "日常代理"],

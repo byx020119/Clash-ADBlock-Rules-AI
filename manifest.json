@@ -56,20 +56,20 @@
   },
   "outputs": {
     "configs/lite.yaml": {
-      "bytes": 14785,
-      "sha256": "18320c69927211eedbd9828a659570364f47d56a7fda350b38bbe14935357418"
+      "bytes": 15213,
+      "sha256": "dbc6ad4cc15a7a997f5172b384185945f7d9d8f4bea298b9adf2c54b71b21744"
     },
     "configs/standalone-lite.yaml": {
-      "bytes": 126019,
-      "sha256": "d9f45aa25802b2f9311cb03319cc148231a51e7bd20d0a9756c3e22e6e774a56"
+      "bytes": 126447,
+      "sha256": "95b81bef64381a36f279aedccfe814769f0de320ff68327dd426f9ab4ade164c"
     },
     "configs/standalone-standard.yaml": {
-      "bytes": 1994270,
-      "sha256": "fd5cff7702b0b572c14859ab3a8a54f2a0d5c51af6ac58f412bba059adc6e5f3"
+      "bytes": 1994698,
+      "sha256": "23ee30146bfbe8a057a3f24c2444c65d46ab36ca24ddecd1f581fefc131d2909"
     },
     "configs/standard.yaml": {
-      "bytes": 15059,
-      "sha256": "1751e84f358afbd93b70ab9bb5933a956bc12149cb40eb946eec92b53704b4c1"
+      "bytes": 15487,
+      "sha256": "42379efc5b8872dc4990f14874f26b34cdedf2c8586f30bf007043f1c3961736"
     },
     "rules/domain/ads-lite.mrs": {
       "bytes": 5726,

@@ -26,13 +26,20 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGET_REPO = "byx020119/Clash-ADBlock-Rules-AI"
 TARGET_BRANCH = "main"
 # Group filters use the runtime adapter type (e.g. RejectDrop), not just YAML names.
-NODE_SELECTION = [
-    "    type: select",
-    "    include-all: true",
-    "    exclude-type: 'direct|dns|pass|passrule|rematch|compatible|reject|rejectdrop|reject-drop|tailscale'",
-    "    exclude-filter: '(?i)^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|Tailscale)$'",
-    "    empty-fallback: REJECT",
-]
+NODE_EXCLUDE = "(?i)^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|Tailscale)$"
+GLOBAL_EXCLUDE = NODE_EXCLUDE + "|套餐到期|套餐重置|订阅获取时间|剩余流量|流量重置|到期时间"
+
+
+def node_selection(exclude: str = NODE_EXCLUDE) -> list[str]:
+    return [
+        "    type: select",
+        "    include-all: true",
+        "    exclude-type: 'direct|dns|pass|passrule|rematch|compatible|reject|rejectdrop|reject-drop|tailscale'",
+        f"    exclude-filter: '{exclude}'",
+        "    empty-fallback: REJECT",
+    ]
+
+
 TAILNET_RULES = (
     "DOMAIN-SUFFIX,ts.net,Tailscale 组网",
     "IP-CIDR,100.64.0.0/10,Tailscale 组网,no-resolve",
@@ -95,7 +102,7 @@ def render_p0_groups() -> list[str]:
         lines.extend(
             [
                 f"  - name: {group}",
-                *NODE_SELECTION,
+                *node_selection(),
                 "    proxies:",
             ]
         )
@@ -229,7 +236,7 @@ def render_config(
         "",
         "proxy-groups:",
         "  - name: 日常代理",
-        *NODE_SELECTION,
+        *node_selection(),
         "",
         *render_p0_groups(),
         "  # 优先选择内置节点。若客户端仅提取规则且未绑定节点，保留拒绝和直连选项。",
@@ -254,6 +261,10 @@ def render_config(
         "    proxies:",
         "      - REJECT",
         "      - DIRECT",
+        "",
+        "  # 全局模式直接选择节点，不引用规则模式的策略组。",
+        "  - name: GLOBAL",
+        *node_selection(GLOBAL_EXCLUDE),
         "",
         "rule-providers:",
     ]

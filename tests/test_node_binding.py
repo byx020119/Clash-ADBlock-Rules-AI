@@ -31,7 +31,7 @@ class NodeBindingTests(unittest.TestCase):
         ]
         services = tomllib.loads((ROOT / "policy/services.toml").read_text())
         self.assertCountEqual(
-            groups, ["日常代理"] + [item["name"] for item in services.values()]
+            groups, ["GLOBAL", "日常代理"] + [item["name"] for item in services.values()]
         )
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
@@ -44,7 +44,7 @@ class NodeBindingTests(unittest.TestCase):
                 "rules": ["MATCH,日常代理"],
             }
 
-            def api(path, data=None):
+            def api(path, data=None, method="PUT"):
                 command = [
                     "curl",
                     "-q",
@@ -57,7 +57,7 @@ class NodeBindingTests(unittest.TestCase):
                     str(sock),
                 ]
                 if data is not None:
-                    command.extend(["-X", "PUT", "-d", json.dumps(data)])
+                    command.extend(["-X", method, "-d", json.dumps(data)])
                 raw = subprocess.check_output(command + ["http://localhost/" + path])
                 return json.loads(raw or "{}")
 
@@ -73,6 +73,7 @@ class NodeBindingTests(unittest.TestCase):
                     time.sleep(0.05)
                 self.assertIsNone(proc.poll())
                 initial = api("proxies")["proxies"]
+                self.assertEqual(initial["GLOBAL"]["all"], ["REJECT"])
                 self.assertEqual(initial["日常代理"]["all"], ["REJECT"])
                 self.assertEqual(initial["WebRTC 防泄漏"]["now"], "REJECT")
                 self.assertEqual(initial["Tailscale 组网"]["now"], "Tailscale")
@@ -84,15 +85,24 @@ class NodeBindingTests(unittest.TestCase):
                 ]
                 nodes.append(dict(name="NotAnExit", type="direct"))
                 local = dict(name="Local", type="http", server="127.0.0.1", port=11000)
+                nodes.append(dict(local, name="套餐到期日期：2028-01-01"))
                 config["proxies"].append(local)
                 config["proxy-providers"] = {
                     "TestSource": {"type": "inline", "payload": nodes}
                 }
                 api("configs", {"payload": json.dumps(config)})
+                self.assertCountEqual(api("proxies")["proxies"]["GLOBAL"]["all"], names + ["Local"])
                 for group, node in zip(groups, names):
                     api("proxies/" + quote(group), {"name": node})
 
                 api("proxies/" + quote("WebRTC 防泄漏"), {"name": "日常代理"})
+
+                for mode in ("global", "rule"):
+                    api("configs", {"mode": mode}, method="PATCH")
+                    self.assertEqual(api("configs")["mode"], mode)
+                    active = api("proxies")["proxies"]
+                    for group, node in zip(groups, names):
+                        self.assertEqual(active[group]["now"], node)
 
                 # Only the node source changes. The public YAML has no provider name.
                 nodes.reverse()
@@ -104,6 +114,8 @@ class NodeBindingTests(unittest.TestCase):
                     members = set(proxies[group]["all"])
                     self.assertTrue({"Added", "Local"} <= members)
                     self.assertFalse({"NotAnExit", "Tailscale", "DIRECT"} & members)
+                self.assertCountEqual(proxies["GLOBAL"]["all"], names + ["Local", "Added"])
+                self.assertNotEqual(proxies["GLOBAL"]["now"], proxies["日常代理"]["now"])
                 self.assertEqual(proxies["WebRTC 防泄漏"]["now"], "日常代理")
                 self.assertEqual(proxies["Tailscale 组网"]["now"], "Tailscale")
             finally:
