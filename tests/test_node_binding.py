@@ -74,7 +74,8 @@ class NodeBindingTests(unittest.TestCase):
                 self.assertIsNone(proc.poll())
                 initial = api("proxies")["proxies"]
                 self.assertEqual(initial["日常代理"]["all"], ["REJECT"])
-                self.assertEqual(initial["Tailnet"]["now"], "Tailscale")
+                self.assertEqual(initial["WebRTC 防泄漏"]["now"], "REJECT")
+                self.assertEqual(initial["Tailscale 组网"]["now"], "Tailscale")
                 self.assertEqual(initial["Tailscale"]["type"].lower(), "tailscale")
                 names = [f"Test-{i}" for i in range(len(groups))]
                 nodes = [
@@ -91,6 +92,8 @@ class NodeBindingTests(unittest.TestCase):
                 for group, node in zip(groups, names):
                     api("proxies/" + quote(group), {"name": node})
 
+                api("proxies/" + quote("WebRTC 防泄漏"), {"name": "日常代理"})
+
                 # Only the node source changes. The public YAML has no provider name.
                 nodes.reverse()
                 nodes.append(dict(local, name="Added"))
@@ -101,7 +104,8 @@ class NodeBindingTests(unittest.TestCase):
                     members = set(proxies[group]["all"])
                     self.assertTrue({"Added", "Local"} <= members)
                     self.assertFalse({"NotAnExit", "Tailscale", "DIRECT"} & members)
-                self.assertEqual(proxies["Tailnet"]["now"], "Tailscale")
+                self.assertEqual(proxies["WebRTC 防泄漏"]["now"], "日常代理")
+                self.assertEqual(proxies["Tailscale 组网"]["now"], "Tailscale")
             finally:
                 proc.terminate()
                 proc.wait(timeout=5)

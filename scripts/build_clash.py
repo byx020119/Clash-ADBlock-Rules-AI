@@ -34,8 +34,16 @@ NODE_SELECTION = [
     "    empty-fallback: REJECT",
 ]
 TAILNET_RULES = (
-    "DOMAIN-SUFFIX,ts.net,Tailnet",
-    "IP-CIDR,100.64.0.0/10,Tailnet,no-resolve",
+    "DOMAIN-SUFFIX,ts.net,Tailscale 组网",
+    "IP-CIDR,100.64.0.0/10,Tailscale 组网,no-resolve",
+)
+WEBRTC_RULES = tuple(
+    f"{match},{target}"
+    for match in (
+        "DOMAIN-KEYWORD,stun",
+        "AND,((NETWORK,UDP),(DST-PORT,3478/5349/19302-19309))",
+    )
+    for target in ("WebRTC 防泄漏", "REJECT")
 )
 FALLBACK_RULES = ("GEOIP,CN,DIRECT", "MATCH,日常代理", "MATCH,REJECT")
 
@@ -225,13 +233,20 @@ def render_config(
         "",
         *render_p0_groups(),
         "  # 优先选择内置节点。若客户端仅提取规则且未绑定节点，保留拒绝和直连选项。",
-        "  - name: Tailnet",
+        "  - name: Tailscale 组网",
         "    type: select",
         "    include-all: true",
         "    filter: '^Tailscale$'",
         "    default-selected: Tailscale",
         "    proxies:",
         "      - REJECT",
+        "      - DIRECT",
+        "",
+        "  - name: WebRTC 防泄漏",
+        "    type: select",
+        "    proxies:",
+        "      - REJECT",
+        "      - 日常代理",
         "      - DIRECT",
         "",
         "  - name: 广告拦截",
@@ -255,6 +270,9 @@ def render_config(
         "  # 本地与私网直连",
         f"  - RULE-SET,{local},DIRECT",
         f"  - RULE-SET,{local_ip},DIRECT,no-resolve",
+        "",
+        "  # WebRTC：代理不支持 UDP 时拒绝，避免落入后续直连规则。",
+        *(f"  - {rule}" for rule in WEBRTC_RULES),
         "",
         "  # 广告拦截",
         f"  - RULE-SET,{ad_domain_key},广告拦截",
@@ -362,6 +380,7 @@ def generate(out_dir, inputs, p0, domains, ipcidrs, stats, mihomo_bin, mihomo_ve
         **{"p0." + key.replace("-", "."): len(p0[key]) for key in P0_GROUPS},
         "local.total": len(domains["local"]) + len(ipcidrs["local"]),
         "tailnet.total": len(TAILNET_RULES),
+        "webrtc.total": len(WEBRTC_RULES),
         "fallback.total": len(FALLBACK_RULES),
         "overseas.total": len(domains["overseas"]),
         "cn.total": len(domains["cn"]),
@@ -374,7 +393,7 @@ def generate(out_dir, inputs, p0, domains, ipcidrs, stats, mihomo_bin, mihomo_ve
     # Count the shipped rules once, regardless of live mirrors or repeated RULE-SET references.
     shared = sum(
         counts[f"{key}.total"]
-        for key in ("p0", "cn", "overseas", "local", "tailnet", "fallback")
+        for key in ("p0", "cn", "overseas", "local", "tailnet", "webrtc", "fallback")
     )
     counts["standard.total"] = shared + counts["ads.standard.total"]
     counts["lite.total"] = shared + counts["ads.lite"]

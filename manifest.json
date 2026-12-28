@@ -9,7 +9,7 @@
     "ads.standard.total": 61346,
     "cn.total": 3763,
     "fallback.total": 3,
-    "lite.total": 4601,
+    "lite.total": 4605,
     "local.total": 12,
     "overseas.total": 42,
     "p0.claude": 60,
@@ -18,8 +18,9 @@
     "p0.siri3.extra": 11,
     "p0.telegram": 10,
     "p0.total": 135,
-    "standard.total": 65303,
-    "tailnet.total": 2
+    "standard.total": 65307,
+    "tailnet.total": 2,
+    "webrtc.total": 4
   },
   "inputs": {
     "anti": {
@@ -55,20 +56,20 @@
   },
   "outputs": {
     "configs/lite.yaml": {
-      "bytes": 14329,
-      "sha256": "08315c71ca7cf37e674753e022bbdb6b447629c1d50a3232709fd56d8eb14277"
+      "bytes": 14785,
+      "sha256": "18320c69927211eedbd9828a659570364f47d56a7fda350b38bbe14935357418"
     },
     "configs/standalone-lite.yaml": {
-      "bytes": 125569,
-      "sha256": "5aab06058fc28417d093bf588697acb9dbb114ce3904dd725d0982417187204c"
+      "bytes": 126019,
+      "sha256": "d9f45aa25802b2f9311cb03319cc148231a51e7bd20d0a9756c3e22e6e774a56"
     },
     "configs/standalone-standard.yaml": {
-      "bytes": 1981528,
-      "sha256": "87049a28aa0d6a7bbbfc174c4f6e727afecc6bdf64e6e98e7e4217251d316770"
+      "bytes": 1981978,
+      "sha256": "0e0f414d520756bb9cc9dca18072c4df10b2ec39753c500fdd20ac239cf53a90"
     },
     "configs/standard.yaml": {
-      "bytes": 14603,
-      "sha256": "9d9dca4275da656b88d9cbf74e88c4b27972783cb64e65876a6e258cf4be70e0"
+      "bytes": 15059,
+      "sha256": "1751e84f358afbd93b70ab9bb5933a956bc12149cb40eb946eec92b53704b4c1"
     },
     "rules/domain/ads-lite.mrs": {
       "bytes": 5726,
@@ -154,7 +155,7 @@
   "policy": {
     "policy/cn.toml": "6cfd10a6d991bd4b2ed083c84be99247ebe8508daa5b1d67d79dbd2d2a4c45ab",
     "policy/routes.toml": "0d5b6a6594e96631e5f840f824ab95a5dfd111e927d82e2f4e6f78f31bcaf0eb",
-    "policy/services.toml": "2615146afb6a65f12e051c34ee4489910d7a847a4941e89ee6f34c015dbf9c26",
+    "policy/services.toml": "bd34992a0b8371fb3b973b34258e13fd1b2758d53d8986074ae403c4e838c4a3",
     "policy/services/claude.list": "bb004770ae4108fbedadbf63612276a4ca51c1298063eb043864287982a87ba9",
     "policy/services/muse.list": "4f869550cd875b02080c777775e16b97b89818f5520e2411dd6825cb6a3c1977",
     "policy/services/siri2.list": "c4ad495caa3ebe86a3527f372aa04ec4f7ced0685224b21d90af092f5c526696",

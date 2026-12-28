@@ -351,8 +351,8 @@ class BuiltArtifactTests(unittest.TestCase):
                     "日常代理": [],
                     "Claude专用": ["日常代理"],
                     "Muse专用": ["Claude专用", "日常代理"],
-                    "Siri 2 基础": ["日常代理", "Claude专用"],
-                    "Siri 3 扩展": ["Siri 2 基础", "日常代理", "Claude专用"],
+                    "Siri 2 解锁": ["日常代理", "Claude专用"],
+                    "Siri 3 扩展解锁": ["Siri 2 解锁", "日常代理", "Claude专用"],
                     "Telegram 推送": ["日常代理", "Claude专用"],
                 }
                 self.assertNotIn("Siri与推送", groups_by_name)
@@ -369,7 +369,12 @@ class BuiltArtifactTests(unittest.TestCase):
                     self.assertEqual(spec["type"], "select")
                     self.assertEqual(spec.get("proxies", []), choices)
 
-                tailnet = groups_by_name["Tailnet"]
+                self.assertEqual(
+                    groups_by_name["WebRTC 防泄漏"],
+                    {"name": "WebRTC 防泄漏", "type": "select",
+                     "proxies": ["REJECT", "日常代理", "DIRECT"]},
+                )
+                tailnet = groups_by_name["Tailscale 组网"]
                 self.assertEqual(tailnet["type"], "select")
                 self.assertEqual(tailnet["filter"], "^Tailscale$")
                 self.assertTrue(tailnet["include-all"])
@@ -383,8 +388,8 @@ class BuiltArtifactTests(unittest.TestCase):
                 routes = [
                     ("claude", "Claude专用"),
                     ("muse", "Muse专用"),
-                    ("siri3-extra", "Siri 3 扩展"),
-                    ("siri2", "Siri 2 基础"),
+                    ("siri3-extra", "Siri 3 扩展解锁"),
+                    ("siri2", "Siri 2 解锁"),
                     ("telegram", "Telegram 推送"),
                 ]
                 providers = data["rule-providers"]
@@ -428,8 +433,8 @@ class BuiltArtifactTests(unittest.TestCase):
                 self.assertEqual(
                     rules[len(first) : len(first) + 2],
                     [
-                        "DOMAIN-SUFFIX,ts.net,Tailnet",
-                        "IP-CIDR,100.64.0.0/10,Tailnet,no-resolve",
+                        "DOMAIN-SUFFIX,ts.net,Tailscale 组网",
+                        "IP-CIDR,100.64.0.0/10,Tailscale 组网,no-resolve",
                     ],
                 )
                 self.assertLess(
@@ -440,6 +445,15 @@ class BuiltArtifactTests(unittest.TestCase):
                     "RULE-SET,ads-standard,广告拦截"
                     if "standard" in name
                     else "RULE-SET,ads-lite,广告拦截"
+                )
+                self.assertEqual(
+                    rules[len(first) + 4 : rules.index(ad_rule)],
+                    [
+                        "DOMAIN-KEYWORD,stun,WebRTC 防泄漏",
+                        "DOMAIN-KEYWORD,stun,REJECT",
+                        "AND,((NETWORK,UDP),(DST-PORT,3478/5349/19302-19309)),WebRTC 防泄漏",
+                        "AND,((NETWORK,UDP),(DST-PORT,3478/5349/19302-19309)),REJECT",
+                    ],
                 )
                 self.assertLess(
                     rules.index("RULE-SET,p0-telegram,Telegram 推送"),

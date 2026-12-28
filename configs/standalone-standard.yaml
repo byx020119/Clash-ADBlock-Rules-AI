@@ -50,11 +50,11 @@ dns:
       - 'https://1.1.1.1/dns-query#Muse专用'
       - 'https://dns.google/dns-query#Muse专用'
     'rule-set:p0-siri3-extra-d407e1c037b7':
-      - 'https://1.1.1.1/dns-query#Siri 3 扩展'
-      - 'https://dns.google/dns-query#Siri 3 扩展'
+      - 'https://1.1.1.1/dns-query#Siri 3 扩展解锁'
+      - 'https://dns.google/dns-query#Siri 3 扩展解锁'
     'rule-set:p0-siri2-0c1bc99538eb':
-      - 'https://1.1.1.1/dns-query#Siri 2 基础'
-      - 'https://dns.google/dns-query#Siri 2 基础'
+      - 'https://1.1.1.1/dns-query#Siri 2 解锁'
+      - 'https://dns.google/dns-query#Siri 2 解锁'
     'rule-set:p0-telegram-2517937b2d51':
       - 'https://1.1.1.1/dns-query#Telegram 推送'
       - 'https://dns.google/dns-query#Telegram 推送'
@@ -105,7 +105,7 @@ proxy-groups:
       - Claude专用
       - 日常代理
 
-  - name: Siri 2 基础
+  - name: Siri 2 解锁
     type: select
     include-all: true
     exclude-type: 'direct|dns|pass|passrule|rematch|compatible|reject|rejectdrop|reject-drop|tailscale'
@@ -115,14 +115,14 @@ proxy-groups:
       - 日常代理
       - Claude专用
 
-  - name: Siri 3 扩展
+  - name: Siri 3 扩展解锁
     type: select
     include-all: true
     exclude-type: 'direct|dns|pass|passrule|rematch|compatible|reject|rejectdrop|reject-drop|tailscale'
     exclude-filter: '(?i)^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|Tailscale)$'
     empty-fallback: REJECT
     proxies:
-      - Siri 2 基础
+      - Siri 2 解锁
       - 日常代理
       - Claude专用
 
@@ -137,13 +137,20 @@ proxy-groups:
       - Claude专用
 
   # 优先选择内置节点。若客户端仅提取规则且未绑定节点，保留拒绝和直连选项。
-  - name: Tailnet
+  - name: Tailscale 组网
     type: select
     include-all: true
     filter: '^Tailscale$'
     default-selected: Tailscale
     proxies:
       - REJECT
+      - DIRECT
+
+  - name: WebRTC 防泄漏
+    type: select
+    proxies:
+      - REJECT
+      - 日常代理
       - DIRECT
 
   - name: 广告拦截
@@ -65502,20 +65509,26 @@ rules:
   - RULE-SET,p0-claude-bb8ab68d7a6e,REJECT
   - RULE-SET,p0-muse-08e7c23b3eb0,Muse专用
   - RULE-SET,p0-muse-08e7c23b3eb0,REJECT
-  - RULE-SET,p0-siri3-extra-d407e1c037b7,Siri 3 扩展
+  - RULE-SET,p0-siri3-extra-d407e1c037b7,Siri 3 扩展解锁
   - RULE-SET,p0-siri3-extra-d407e1c037b7,REJECT
-  - RULE-SET,p0-siri2-0c1bc99538eb,Siri 2 基础
+  - RULE-SET,p0-siri2-0c1bc99538eb,Siri 2 解锁
   - RULE-SET,p0-siri2-0c1bc99538eb,REJECT
   - RULE-SET,p0-telegram-2517937b2d51,Telegram 推送
   - RULE-SET,p0-telegram-2517937b2d51,REJECT
 
   # Tailscale 内网与 MagicDNS（已配合 fake-ip-filter 与 tailscale:// 解析真实 100.x IP）
-  - DOMAIN-SUFFIX,ts.net,Tailnet
-  - IP-CIDR,100.64.0.0/10,Tailnet,no-resolve
+  - DOMAIN-SUFFIX,ts.net,Tailscale 组网
+  - IP-CIDR,100.64.0.0/10,Tailscale 组网,no-resolve
 
   # 本地与私网直连
   - RULE-SET,local-domain-fadb6e8987c2,DIRECT
   - RULE-SET,local-ip-ca013e2bdc1d,DIRECT,no-resolve
+
+  # WebRTC：代理不支持 UDP 时拒绝，避免落入后续直连规则。
+  - DOMAIN-KEYWORD,stun,WebRTC 防泄漏
+  - DOMAIN-KEYWORD,stun,REJECT
+  - AND,((NETWORK,UDP),(DST-PORT,3478/5349/19302-19309)),WebRTC 防泄漏
+  - AND,((NETWORK,UDP),(DST-PORT,3478/5349/19302-19309)),REJECT
 
   # 广告拦截
   - RULE-SET,ads-standard-8adeb3c338af,广告拦截

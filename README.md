@@ -63,9 +63,10 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 | 广告拦截 | <!--count:ads.standard.total-->61,346 | <!--count:ads.lite-->644 |
 | 海外例外 | <!--count:overseas.total-->42 | <!--count:overseas.total-->42 |
 | 本地与私网直连 | <!--count:local.total-->12 | <!--count:local.total-->12 |
-| Tailnet 内网 | <!--count:tailnet.total-->2 | <!--count:tailnet.total-->2 |
+| Tailscale 组网 | <!--count:tailnet.total-->2 | <!--count:tailnet.total-->2 |
+| WebRTC 防泄漏 | <!--count:webrtc.total-->4 | <!--count:webrtc.total-->4 |
 | GEOIP 与兜底 | <!--count:fallback.total-->3 | <!--count:fallback.total-->3 |
-| **总计** | **<!--count:standard.total-->65,303** | **<!--count:lite.total-->4,601** |
+| **总计** | **<!--count:standard.total-->65,307** | **<!--count:lite.total-->4,605** |
 
 条目数随[每日构建](manifest.json)自动更新，五个专项已合并去重。
 
@@ -89,11 +90,13 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 | --- | --- | --- |
 | `Claude专用` | 日常代理 | `api.anthropic.com` |
 | `Muse专用` | Claude专用 | `auth.meta.com` |
-| `Siri 2 基础` | 日常代理 | `guzzoni.apple.com` |
-| `Siri 3 扩展` | Siri 2 基础 | `seed.siri.apple.com` |
+| `Siri 2 解锁` | 日常代理 | `guzzoni.apple.com` |
+| `Siri 3 扩展解锁` | Siri 2 解锁 | `seed.siri.apple.com` |
 | `Telegram 推送` | 日常代理 | `courier.push.apple.com` |
 
-**Siri** 共用入口归入 `Siri 2 基础`，只想共用一个出口时改基础组即可；`Siri 3 扩展` 仅覆盖三代新增的接入点。
+**WebRTC 防泄漏** 默认选 `REJECT`，拦截域名含 `stun` 的请求和发往 UDP 端口 `3478`、`5349`、`19302–19309` 的流量。语音、视频通话或 P2P 连接受影响时，可切到 `日常代理` 并选用支持 UDP 的节点。`DIRECT` 允许直连，可能暴露公网 IP。这组规则只覆盖常见请求，无法关闭浏览器的 WebRTC。
+
+**Siri** 两代共用的入口由 `Siri 2 解锁` 处理。`Siri 3 扩展解锁` 只覆盖新增入口，默认跟随前者。两代共用一个出口时，只需给 `Siri 2 解锁` 选节点。实际可用性还取决于账号、地区和节点。
 
 **[Telegram 推送](SOURCES.md#telegram-推送)** 仅匹配 [Apple APNs 推送域名与网段](https://support.apple.com/en-us/102266)（会一并作用于其他走 APNs 的应用），Telegram 聊天与媒体仍走常规分流。
 
@@ -112,7 +115,7 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 
 **不访问内网可跳过。** 配置已内置 `Tailscale` 节点，日常代理和五个专项均已排除它。
 
-1. **登录**　在「代理 → Tailnet」确认只有一个 `Tailscale` 并选中它。测一次延迟，等待「登录」按钮出现后按 [Clash 指南](https://clash.md/zh/guide/config/outbound/tailscale)完成浏览器授权（若看到两个同名节点，回到[代理集合](#代理集合怎么选)关掉本项目的 GitHub 来源）。
+1. **登录**　在「代理 → Tailscale 组网」确认只有一个 `Tailscale` 并选中它。测一次延迟，等待「登录」按钮出现后按 [Clash 指南](https://clash.md/zh/guide/config/outbound/tailscale)完成浏览器授权（若看到两个同名节点，回到[代理集合](#代理集合怎么选)关掉本项目的 GitHub 来源）。
 2. **验证**　先用内网设备的 `100.x` 地址访问服务，再测完整的 `*.ts.net` 域名。未配置出口节点时，公网测速超时属正常现象，以实际内网连通为准。
 3. **更新**　普通规则刷新无需重新登录。节点名 `Tailscale` 供 MagicDNS 引用，保持原名即可；若在本地改过设备名或填过密钥，更新整份 YAML 前先留意[更新方式](#更新方式)。
 
@@ -137,8 +140,8 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 | :--- | :--- | ---: | :---: |
 | [Claude / Claude Code](rules/p0/claude.list) | 登录、验证、API 与开发工具 | <!--count:p0.claude-->60 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/claude.list) |
 | [Meta Muse](rules/p0/muse.list) | Muse、Meta AI、账号与相关后端 | <!--count:p0.muse-->33 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/muse.list) |
-| [Siri 2 基础](rules/p0/siri2.list) | 两代共用的 Siri、Apple Intelligence 与 PCC | <!--count:p0.siri2-->21 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri2.list) |
-| [Siri 3 扩展](rules/p0/siri3-extra.list) | 三代新增的 Siri AI 接入点 | <!--count:p0.siri3.extra-->11 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri3-extra.list) |
+| [Siri 2 解锁](rules/p0/siri2.list) | 两代共用的 Siri、Apple Intelligence 与 PCC | <!--count:p0.siri2-->21 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri2.list) |
+| [Siri 3 扩展解锁](rules/p0/siri3-extra.list) | 三代新增的 Siri AI 接入点 | <!--count:p0.siri3.extra-->11 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri3-extra.list) |
 | [Telegram 推送](rules/p0/telegram.list) | Apple APNs 域名与网段 | <!--count:p0.telegram-->10 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/telegram.list) |
 | [五项合集](rules/p0/all.list) | 合并去重，适合共用一个出口 | <!--count:p0.total-->135 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/all.list) |
 
@@ -161,7 +164,7 @@ Standard 共 **<!--count:ads.standard.total-->61,346 条广告规则**。海外�
 
 ## 分流顺序与 DNS 设计
 
-**五个专项** → Tailnet → 本地与私网 → 广告 → 海外例外 → 国内白名单 → `GEOIP,CN` → **日常代理**
+**五个专项** → Tailscale 组网 → 本地与私网 → WebRTC 防泄漏 → 广告 → 海外例外 → 国内白名单 → `GEOIP,CN` → **日常代理**
 
 - **专项优先**：每组专项使用各自策略组访问 Cloudflare / Google DoH；Siri 业务与 DNS 均先匹配扩展再匹配基础，避免 `apple-relay.akamaized.net` 等条目被基础组的 `apple-relay` 关键词抢先命中。
 - **常规分流**：国内白名单直连并走阿里 / 腾讯 DoH；海外例外与未分类域名经日常代理查询 Cloudflare / Google DoH（未分类目标命中 `GEOIP,CN` 时走直连）；局域网域名和 Tailscale 分别保留系统解析与 MagicDNS。

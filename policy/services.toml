@@ -11,14 +11,14 @@ priority = 20
 follow = ["Claude专用", "日常代理"]
 
 [siri2]
-name = "Siri 2 基础"
+name = "Siri 2 解锁"
 priority = 40
 follow = ["日常代理", "Claude专用"]
 
 [siri3-extra]
-name = "Siri 3 扩展"
+name = "Siri 3 扩展解锁"
 priority = 30
-follow = ["Siri 2 基础", "日常代理", "Claude专用"]
+follow = ["Siri 2 解锁", "日常代理", "Claude专用"]
 
 [telegram]
 name = "Telegram 推送"

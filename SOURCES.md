@@ -6,8 +6,8 @@
 | :--- | :--- | :---: |
 | [Claude / Claude Code](#claude--claude-code) | [claude.list](policy/services/claude.list) | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/claude.list) |
 | [Meta Muse](#meta-muse) | [muse.list](policy/services/muse.list) | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/muse.list) |
-| [Siri 2 基础 / Apple Intelligence](#siri-2-基础) | [siri2.list](policy/services/siri2.list) | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri2.list) |
-| [Siri 3 扩展](#siri-3-扩展) | [siri3-extra.list](policy/services/siri3-extra.list) | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri3-extra.list) |
+| [Siri 2 解锁 / Apple Intelligence](#siri-2-解锁) | [siri2.list](policy/services/siri2.list) | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri2.list) |
+| [Siri 3 扩展解锁](#siri-3-扩展解锁) | [siri3-extra.list](policy/services/siri3-extra.list) | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri3-extra.list) |
 | [Telegram 推送](#telegram-推送) | [telegram.list](policy/services/telegram.list) | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/telegram.list) |
 
 > [!TIP]
@@ -35,7 +35,7 @@
 
 ---
 
-## Siri 2 基础
+## Siri 2 解锁
 
 收录两代共用的 Siri、听写、搜索与 Apple Intelligence 入口，排查时可在日志中核对 `guzzoni.apple.com`、`smoot.apple.com` 和 `apple-relay.apple.com`。
 
@@ -45,11 +45,11 @@
 
 ---
 
-## Siri 3 扩展
+## Siri 3 扩展解锁
 
 仅维护基础组之外的新增入口，参考 [V2EX 社区记录](https://www.v2ex.com/t/1241284)、[Hawaiine 的 SiriAI.yaml](https://github.com/Hawaiine/mihomo-rules/blob/main/ruleset/SiriAI/SiriAI.yaml) 与 [LingJingMaster 的 AI.list](https://github.com/LingJingMaster/Shadowrocket-Rules/blob/main/AI.list)，收录 `seed.siri.apple.com`、`api-siri-prod.apple.com`、`apple-relay.akamaized.net` 等域名。
 
-扩展组在业务分流与 DNS 策略中均排在基础组之前，确保 `apple-relay.akamaized.net` 等精确域名优先命中 `Siri 3 扩展`，不被基础组的 `apple-relay` 关键词提前截走。若两组想共用同一出口，保持默认跟随基础组即可。
+扩展组在业务分流与 DNS 策略中均排在基础组之前，确保 `apple-relay.akamaized.net` 等精确域名优先命中 `Siri 3 扩展解锁`，不被基础组的 `apple-relay` 关键词提前截走。若两组想共用同一出口，保持默认跟随基础组即可。
 
 ---
 
