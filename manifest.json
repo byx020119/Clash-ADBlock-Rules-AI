@@ -4,9 +4,9 @@
   },
   "counts": {
     "ads.lite": 644,
-    "ads.standard.domain": 61238,
+    "ads.standard.domain": 61629,
     "ads.standard.ip": 108,
-    "ads.standard.total": 61346,
+    "ads.standard.total": 61737,
     "cn.total": 3763,
     "fallback.total": 3,
     "lite.total": 4605,
@@ -18,7 +18,7 @@
     "p0.siri3.extra": 11,
     "p0.telegram": 10,
     "p0.total": 135,
-    "standard.total": 65307,
+    "standard.total": 65698,
     "tailnet.total": 2,
     "webrtc.total": 4
   },
@@ -44,14 +44,14 @@
     "johnshall": {
       "path": "sr_ad_only.conf",
       "repo": "Johnshall/Shadowrocket-ADBlock-Rules-Forever",
-      "revision": "216e663f478537c6598a9c232594998089c120f5",
-      "sha256": "f1a74cdcfc39086cfa1fa942b0a0ee62320cec08e1a2bafa3b2c9023fabe7ecc"
+      "revision": "b6b55db214bbb53b96c9653a82c956a716e463f4",
+      "sha256": "afc2a4d3b281e56a24f2e02a60347d812077f92da582f940676e337a53f4277b"
     },
     "v2fly": {
       "path": "data/",
       "repo": "v2fly/domain-list-community",
-      "revision": "2c22408bf551d648cad456c14499ca7a508e8952",
-      "sha256": "0c0ce927883005d03832c54edba7fdf1d4376b3fcf0578d69d4891bd200dceaf"
+      "revision": "a7c1bf078fcf19d9853a74b913b1be8acbf2b9e6",
+      "sha256": "f63e54c6dda4c0393850d1d2e4b6ebf289ef9005f3dda26fe2ead50628ad5e25"
     }
   },
   "outputs": {
@@ -64,8 +64,8 @@
       "sha256": "d9f45aa25802b2f9311cb03319cc148231a51e7bd20d0a9756c3e22e6e774a56"
     },
     "configs/standalone-standard.yaml": {
-      "bytes": 1981978,
-      "sha256": "0e0f414d520756bb9cc9dca18072c4df10b2ec39753c500fdd20ac239cf53a90"
+      "bytes": 1994270,
+      "sha256": "fd5cff7702b0b572c14859ab3a8a54f2a0d5c51af6ac58f412bba059adc6e5f3"
     },
     "configs/standard.yaml": {
       "bytes": 15059,
@@ -80,12 +80,12 @@
       "sha256": "54ae60893bda10ba1dc8016242e3009883eec856b2ae58dbcb3d95bb398f2c46"
     },
     "rules/domain/ads-standard.mrs": {
-      "bytes": 505535,
-      "sha256": "7c5d7a7859973d25ba4f3cfd5993973001f90855330cbf29dfdabcdd020f812b"
+      "bytes": 508848,
+      "sha256": "7063c839c539766b646c56189444e1a9b4c6c6022e82e68009fae75e838a0a72"
     },
     "rules/domain/ads-standard.txt": {
-      "bytes": 1260222,
-      "sha256": "72de0b1720637f8f078d68e98e31d214482c4d125943c1d4e43e62c9fa56f6a9"
+      "bytes": 1268604,
+      "sha256": "977e2c5a480d78f34910884433000a3f1df2f3152845356146024cd11320d2c8"
     },
     "rules/domain/cn.mrs": {
       "bytes": 24203,
@@ -220,7 +220,7 @@
       "+.siftoctaveuntimed.qpon"
     ],
     "standard_exact": 527,
-    "standard_suffix": 60711,
+    "standard_suffix": 61102,
     "v2fly_files": 1564,
     "vetoed": [
       "doudou.com",
