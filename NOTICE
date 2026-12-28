@@ -1,14 +1,9 @@
 Clash-ADBlock-Rules-AI
 https://github.com/byx020119/Clash-ADBlock-Rules-AI
 
-Original project code and documentation are available under MITNC-1.1
-(MIT + No Capture, source-available). See LICENSE. This does not change
-earlier MIT grants or impose new terms on third-party materials.
-The initial selection logic and reviewed policy were adapted from the
-maintainer's earlier MIT release (licenses/original-mit.txt) at
-https://github.com/byx020119/Shadowrocket-ADBlock-Rules-AI/tree/2148d21eefbaf0c744fd15e8cc551ff28dad5447
-The service policies were imported from this repository's c300ad3 release.
-See SOURCES.md for service references and attribution. The build is independent.
+Project-owned code and documentation are licensed under MITNC-1.1 (see LICENSE).
+Third-party rule data and generated ad-containing outputs remain subject to
+their respective licenses below. Service references are listed in SOURCES.md.
 
 Data sources, revisions, paths, local policy digests and outputs are recorded
 in manifest.json. The v2fly digest covers sorted data names and content digests.
