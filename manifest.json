@@ -50,8 +50,8 @@
     "v2fly": {
       "path": "data/",
       "repo": "v2fly/domain-list-community",
-      "revision": "a7c1bf078fcf19d9853a74b913b1be8acbf2b9e6",
-      "sha256": "f63e54c6dda4c0393850d1d2e4b6ebf289ef9005f3dda26fe2ead50628ad5e25"
+      "revision": "5343d81a067f804973486eb9986977b298959363",
+      "sha256": "86642a035cf329167dd539d1ca40e76e49e6a57d08c2b99a1bcb58b894b0a101"
     }
   },
   "outputs": {
@@ -221,7 +221,7 @@
     ],
     "standard_exact": 527,
     "standard_suffix": 61102,
-    "v2fly_files": 1564,
+    "v2fly_files": 1565,
     "vetoed": [
       "doudou.com",
       "mcbaas.work",
