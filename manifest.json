@@ -3,13 +3,13 @@
     "mihomo": "v1.19.36"
   },
   "counts": {
-    "ads.lite": 644,
-    "ads.standard.domain": 61629,
+    "ads.lite": 661,
+    "ads.standard.domain": 62040,
     "ads.standard.ip": 108,
-    "ads.standard.total": 61737,
+    "ads.standard.total": 62148,
     "cn.total": 3763,
     "fallback.total": 3,
-    "lite.total": 4605,
+    "lite.total": 4622,
     "local.total": 12,
     "overseas.total": 42,
     "p0.claude": 60,
@@ -18,7 +18,7 @@
     "p0.siri3.extra": 11,
     "p0.telegram": 10,
     "p0.total": 135,
-    "standard.total": 65698,
+    "standard.total": 66109,
     "tailnet.total": 2,
     "webrtc.total": 4
   },
@@ -26,14 +26,14 @@
     "anti": {
       "path": "anti-ad-surge.txt",
       "repo": "privacy-protection-tools/anti-AD",
-      "revision": "87ecaab199af369ead068829dae9f2e950e86365",
-      "sha256": "49dc503e3aad7570e71a3d5d530f0d4a50024d40c64d6b8add98ef805abd1328"
+      "revision": "035a8c1756a96248cfe7ea664260891299fe802e",
+      "sha256": "3f748cd5d5369b71935c511d0f2f083fa3600c0768d3363f5112367b908e277b"
     },
     "awa": {
       "path": "Filters/AWAvenue-Ads-Rule-Surge-RULE-SET-Only.Ads.list",
       "repo": "TG-Twilight/AWAvenue-Ads-Rule",
-      "revision": "affa8a51bdbddd5e5a33083bc50e4425461ff851",
-      "sha256": "44c9ca947f1f683c8b1094cbe0362bec789e88f899961487a1a358fc55b9aa9c"
+      "revision": "cc846df896d0760d5a4fa47579f6166cf03a3076",
+      "sha256": "af05cb3779e865deceb7abf2a0cb28e5e2b080f48e65142042d3a44cad297434"
     },
     "felix": {
       "path": "accelerated-domains.china.conf",
@@ -44,14 +44,14 @@
     "johnshall": {
       "path": "sr_ad_only.conf",
       "repo": "Johnshall/Shadowrocket-ADBlock-Rules-Forever",
-      "revision": "b6b55db214bbb53b96c9653a82c956a716e463f4",
-      "sha256": "afc2a4d3b281e56a24f2e02a60347d812077f92da582f940676e337a53f4277b"
+      "revision": "9d431f533f45111c129fc5e8a061ca7a3514045c",
+      "sha256": "4e9268b531d6cf734921b376799660f7828072f7052185e646a00ad91f438d5c"
     },
     "v2fly": {
       "path": "data/",
       "repo": "v2fly/domain-list-community",
-      "revision": "5343d81a067f804973486eb9986977b298959363",
-      "sha256": "86642a035cf329167dd539d1ca40e76e49e6a57d08c2b99a1bcb58b894b0a101"
+      "revision": "4cd51a28285acfbbc095d6e1d92dd625b9e365f0",
+      "sha256": "b8d385b4c4dbee15a68bf3dc4179fdcd865173ef2afa2b93fbbb3333778b22b1"
     }
   },
   "outputs": {
@@ -60,32 +60,32 @@
       "sha256": "dbc6ad4cc15a7a997f5172b384185945f7d9d8f4bea298b9adf2c54b71b21744"
     },
     "configs/standalone-lite.yaml": {
-      "bytes": 126447,
-      "sha256": "95b81bef64381a36f279aedccfe814769f0de320ff68327dd426f9ab4ade164c"
+      "bytes": 127014,
+      "sha256": "f3469914087959df0840dc852fddef466dcf767184a18e922257f941d653129c"
     },
     "configs/standalone-standard.yaml": {
-      "bytes": 1994698,
-      "sha256": "23ee30146bfbe8a057a3f24c2444c65d46ab36ca24ddecd1f581fefc131d2909"
+      "bytes": 2007664,
+      "sha256": "9a0d168b75548dc70c927173fc446c1d1d305d6ed67a0ce9bceefaf1f6e52678"
     },
     "configs/standard.yaml": {
       "bytes": 15487,
       "sha256": "42379efc5b8872dc4990f14874f26b34cdedf2c8586f30bf007043f1c3961736"
     },
     "rules/domain/ads-lite.mrs": {
-      "bytes": 5726,
-      "sha256": "3f33dfdf3ba053c45845fc9f9a6698a09e2f5a9cab9d39cd92089c0908917417"
+      "bytes": 5850,
+      "sha256": "0b412e6660e62f8779112966672217ca2c4ca0f7c0d1176784ab9ad1dd2ccb82"
     },
     "rules/domain/ads-lite.txt": {
-      "bytes": 13331,
-      "sha256": "54ae60893bda10ba1dc8016242e3009883eec856b2ae58dbcb3d95bb398f2c46"
+      "bytes": 13728,
+      "sha256": "d5ae2f30b0352f7e5626f434d3a742b26b6a55091519cf9309169f67e583da42"
     },
     "rules/domain/ads-standard.mrs": {
-      "bytes": 508848,
-      "sha256": "7063c839c539766b646c56189444e1a9b4c6c6022e82e68009fae75e838a0a72"
+      "bytes": 562783,
+      "sha256": "b72a6985b956f00048838fe56a37a63137f4aae15c3f0a2f85a91852b1ff1a45"
     },
     "rules/domain/ads-standard.txt": {
-      "bytes": 1268604,
-      "sha256": "977e2c5a480d78f34910884433000a3f1df2f3152845356146024cd11320d2c8"
+      "bytes": 1277460,
+      "sha256": "3f17e89439f877374b23daa1c75f33dea883faaa94448aa0a58e9bbfbcbb6ea1"
     },
     "rules/domain/cn.mrs": {
       "bytes": 24203,
@@ -164,8 +164,8 @@
   },
   "selection": {
     "active_families": 127,
-    "anti_suffix": 105430,
-    "awa_exact": 654,
+    "anti_suffix": 107233,
+    "awa_exact": 668,
     "business_apex": [
       "36kr.com",
       "aixifan.com",
@@ -219,9 +219,9 @@
       "+.siftingshrouds.click",
       "+.siftoctaveuntimed.qpon"
     ],
-    "standard_exact": 527,
-    "standard_suffix": 61102,
-    "v2fly_files": 1565,
+    "standard_exact": 541,
+    "standard_suffix": 61499,
+    "v2fly_files": 1569,
     "vetoed": [
       "doudou.com",
       "mcbaas.work",
