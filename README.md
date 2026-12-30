@@ -263,4 +263,4 @@ python3 -B -m unittest discover -s tests -v
 
 各专项的详细来源与取舍记录见 [专项规则来源](SOURCES.md)，构建版本与文件哈希见 [manifest.json](manifest.json)。
 
-友情链接 · [LINUX DO](https://linux.do/)
+友情链接 · [<img src="assets/linux-do.svg" width="20" height="20" align="absmiddle" alt="" /> LINUX DO](https://linux.do/)
