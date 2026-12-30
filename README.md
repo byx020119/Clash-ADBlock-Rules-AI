@@ -262,3 +262,5 @@ python3 -B -m unittest discover -s tests -v
 - **规则对比与筛选思路** · [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)、[Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules)、[AdAway/adaway.github.io](https://github.com/AdAway/adaway.github.io)、[SukkaW/Surge](https://github.com/SukkaW/Surge)
 
 各专项的详细来源与取舍记录见 [专项规则来源](SOURCES.md)，构建版本与文件哈希见 [manifest.json](manifest.json)。
+
+友情链接 · [LINUX DO](https://linux.do/)
