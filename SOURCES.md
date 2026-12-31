@@ -22,7 +22,7 @@
 - **核心服务**：对照 [Anthropic Claude Code 网络文档](https://code.claude.com/docs/en/network-config#network-access-requirements) 整理 `api.anthropic.com`、`claude.ai`、`platform.claude.com`、`bridge.claudeusercontent.com` 等主域名，并覆盖登录、下载与 MCP 入口（如 `anthropic.auth0.com`、`downloads.claude.ai`、`mcp-proxy.anthropic.com`）。
 - **关联依赖**：结合 [Net.Coffee](https://ip.net.coffee/claude/site.html)、[cleanip.io Claude 清单](https://cleanip.io/claude/rules) 与 [Claude Code 清单](https://cleanip.io/claude/site) 补充支付、人机验证、身份认证、客服及监控域名，同时核对 IP 网段与 ASN。
 
-> 说明：Stripe、Persona、`challenges.cloudflare.com` 以及 `datadog` / `sentry` / `sift` 关键词属于多应用共用服务，其他应用访问这些域名时也会一并走 `Claude专用`。
+> 监控和风控按域名匹配，包括 Datadog US5、`sentry.io`、`siftscience.com` 和 `sift.com`。其他应用访问相同域名、Stripe、Persona 或 `challenges.cloudflare.com` 时也会走 `Claude专用`。
 
 ---
 

@@ -7,18 +7,18 @@
     "ads.standard.domain": 62444,
     "ads.standard.ip": 108,
     "ads.standard.total": 62552,
-    "cn.total": 3763,
+    "cn.total": 3784,
     "fallback.total": 3,
-    "lite.total": 4622,
+    "lite.total": 4641,
     "local.total": 12,
     "overseas.total": 42,
-    "p0.claude": 60,
+    "p0.claude": 58,
     "p0.muse": 33,
     "p0.siri2": 21,
     "p0.siri3.extra": 11,
     "p0.telegram": 10,
-    "p0.total": 135,
-    "standard.total": 66513,
+    "p0.total": 133,
+    "standard.total": 66532,
     "tailnet.total": 2,
     "webrtc.total": 4
   },
@@ -56,20 +56,20 @@
   },
   "outputs": {
     "configs/lite.yaml": {
-      "bytes": 15213,
-      "sha256": "dbc6ad4cc15a7a997f5172b384185945f7d9d8f4bea298b9adf2c54b71b21744"
+      "bytes": 15151,
+      "sha256": "1c2c62c4b1fe71d7f67e1ec6fb2f75376d90d0a259162570c8385510836c406d"
     },
     "configs/standalone-lite.yaml": {
-      "bytes": 127014,
-      "sha256": "f3469914087959df0840dc852fddef466dcf767184a18e922257f941d653129c"
+      "bytes": 127564,
+      "sha256": "88c66c0963d3dd565fd13529d75682a55d229151663d49ba7779f21a8f0a8598"
     },
     "configs/standalone-standard.yaml": {
-      "bytes": 2020329,
-      "sha256": "abe8ed915c686a258cb6c4885a95464220f11bcf662d369613c9f470b1785935"
+      "bytes": 2020879,
+      "sha256": "501d24e1309da6fb48bfe4b21b488224ee97cb61fddf93788314fb5da7548604"
     },
     "configs/standard.yaml": {
-      "bytes": 15487,
-      "sha256": "42379efc5b8872dc4990f14874f26b34cdedf2c8586f30bf007043f1c3961736"
+      "bytes": 15425,
+      "sha256": "8a774f385b771275c6b00e6ebaef4abc8186b3aacdffcc12399b9197e22aaf4b"
     },
     "rules/domain/ads-lite.mrs": {
       "bytes": 5850,
@@ -88,12 +88,12 @@
       "sha256": "b5814b9a44628ee0f69b3ec96938d109584d794e1a01abd40b6c732456384222"
     },
     "rules/domain/cn.mrs": {
-      "bytes": 24203,
-      "sha256": "e03f48e99d51b9271e43f6d7a1ad3c1d36383c3c4400b7cdfb0b3ea66f7abb03"
+      "bytes": 24353,
+      "sha256": "bb2e129e3860eb0235704b074e2260fc2898c7d595883cbfa9a312a29f249938"
     },
     "rules/domain/cn.txt": {
-      "bytes": 54382,
-      "sha256": "bb385697dd8ec2dda8445dde75e4574a2edf3c62665bacea3060d212c8218016"
+      "bytes": 54784,
+      "sha256": "a4cbfe035e0be9ac3abd3b6ee60c37ec0fbccb87d972c59b9e7b124642799b73"
     },
     "rules/domain/local.mrs": {
       "bytes": 82,
@@ -128,12 +128,12 @@
       "sha256": "02b12c6a79f986365a8cbc888e5cb7f547928502ad837e5de5a4e9b6d15a6cfc"
     },
     "rules/p0/all.list": {
-      "bytes": 4067,
-      "sha256": "435b90eb380be3e0aab7cb9a706af0a17508c2f4281f71ccb632d34dbf6fbc21"
+      "bytes": 4025,
+      "sha256": "1f2f5989e941b0967686734452622a453f7bd4a61ae6fce209d2b0e8339bb029"
     },
     "rules/p0/claude.list": {
-      "bytes": 1761,
-      "sha256": "bb004770ae4108fbedadbf63612276a4ca51c1298063eb043864287982a87ba9"
+      "bytes": 1719,
+      "sha256": "386f510bed90f009a2aee0cfe4ad95e30ccb7d9450b29b2ba655b0be07ea84fa"
     },
     "rules/p0/muse.list": {
       "bytes": 936,
@@ -154,9 +154,9 @@
   },
   "policy": {
     "policy/cn.toml": "6cfd10a6d991bd4b2ed083c84be99247ebe8508daa5b1d67d79dbd2d2a4c45ab",
-    "policy/routes.toml": "0d5b6a6594e96631e5f840f824ab95a5dfd111e927d82e2f4e6f78f31bcaf0eb",
+    "policy/routes.toml": "f5a838d38c0e1279057e565d36c661d68467ffbd6462e82a44cd020b9cc3a2fe",
     "policy/services.toml": "bd34992a0b8371fb3b973b34258e13fd1b2758d53d8986074ae403c4e838c4a3",
-    "policy/services/claude.list": "bb004770ae4108fbedadbf63612276a4ca51c1298063eb043864287982a87ba9",
+    "policy/services/claude.list": "386f510bed90f009a2aee0cfe4ad95e30ccb7d9450b29b2ba655b0be07ea84fa",
     "policy/services/muse.list": "4f869550cd875b02080c777775e16b97b89818f5520e2411dd6825cb6a3c1977",
     "policy/services/siri2.list": "c4ad495caa3ebe86a3527f372aa04ec4f7ced0685224b21d90af092f5c526696",
     "policy/services/siri3-extra.list": "83b32ee489c8a7564cddc2eed53a6140f4a6e36530adb4e31dbf55151deb25a7",
@@ -200,24 +200,7 @@
     "new_family": 0,
     "primary": 539,
     "priority_overrides": [
-      "+.ads.sift.co.uk",
-      "+.azimuthsifters.cyou",
-      "+.browser-http-intake.logs.datadoghq.com",
-      "+.browser-http-intake.logs.datadoghq.eu",
-      "+.crepysifters.click",
-      "+.greyscassenaoutsift.cyou",
-      "+.liangsresift.com",
-      "+.metrics.icloud.com",
-      "+.modemsiftinglung.cyou",
-      "+.paternitypassengersift.com",
-      "+.resiftrestis.com",
-      "+.rum-http-intake.logs.datadoghq.com",
-      "+.rum-http-intake.logs.datadoghq.eu",
-      "+.sentrydramm.com",
-      "+.session-replay.browser-intake-datadoghq.com",
-      "+.siftedcentro.com",
-      "+.siftingshrouds.click",
-      "+.siftoctaveuntimed.qpon"
+      "+.metrics.icloud.com"
     ],
     "standard_exact": 541,
     "standard_suffix": 61903,

@@ -234,6 +234,39 @@ class BuiltArtifactTests(unittest.TestCase):
         )
         self.assertEqual(self.manifest["counts"]["p0.total"], len(service("all")))
 
+    def test_apple_routes(self):
+        cn = set((ROOT / "rules/domain/cn.txt").read_text().splitlines())
+        overseas = set((ROOT / "rules/domain/overseas.txt").read_text().splitlines())
+        for host in (
+            "updates.cdn-apple.com", "updates-http.cdn-apple.com", "gdmf.apple.com", "appldnld.apple.com",
+            "mesu.apple.com", "swcdn.apple.com", "updates.g.aaplimg.com", "is1-ssl.mzstatic.com",
+            "p01.icloud.com.cn", "p01.icloud-content.com.cn",
+        ):
+            self.assertTrue(selection.matches(host, cn), host)
+            self.assertFalse(selection.matches(host, overseas), host)
+        for host in (
+            "not-approved.hupu.com", "adx.hupu.com", "tad.suning.com",
+            "appleid.cdn-apple.com", "unlisted.aaplimg.com", "unlisted.apple.com",
+            "unlisted.icloud.com", "mask.icloud.com", "mask-h2.icloud.com",
+            "mask-api.icloud.com", "metrics.icloud.com", "gateway.icloud.com",
+            "gspe1-ssl.ls.apple.com", "chatgpt.com", "api.openai.com",
+        ):
+            self.assertFalse(selection.matches(host, cn), host)
+        # Leave shared iCloud content endpoints to GEOIP and the final proxy.
+        for rules in (cn, overseas):
+            self.assertFalse(selection.matches("cvws.icloud-content.com", rules))
+
+    def test_claude_telemetry_does_not_override_unrelated_ads(self):
+        claude = selection.service_lists()["claude"]
+        for word in ("sift", "sentry", "datadog"):
+            self.assertNotIn("DOMAIN-KEYWORD," + word, claude)
+        for domain in ("us5.datadoghq.com", "browser-intake-us5-datadoghq.com",
+                       "sentry.io", "siftscience.com", "sift.com"):
+            self.assertIn("DOMAIN-SUFFIX," + domain, claude)
+        self.assertLessEqual(
+            set(self.manifest["selection"]["priority_overrides"]), {"+.metrics.icloud.com"}
+        )
+
     def test_siri_groups_partition_shared_and_extension_rules(self) -> None:
         def read(key):
             return (ROOT / f"rules/p0/{key}.list").read_text("utf-8").splitlines()

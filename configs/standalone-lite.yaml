@@ -43,7 +43,7 @@ dns:
     - 'https://dns.google/dns-query#日常代理'
   nameserver-policy:
     # 与业务共用专项规则和策略组，优先于通用 DNS 分流
-    'rule-set:p0-claude-bb8ab68d7a6e':
+    'rule-set:p0-claude-7d95409524b3':
       - 'https://1.1.1.1/dns-query#Claude专用'
       - 'https://dns.google/dns-query#Claude专用'
     'rule-set:p0-muse-08e7c23b3eb0':
@@ -65,7 +65,7 @@ dns:
     'rule-set:overseas-931fb618b9fd':
       - 'https://1.1.1.1/dns-query#日常代理'
       - 'https://dns.google/dns-query#日常代理'
-    'rule-set:cn-direct-25d19e7bda90':
+    'rule-set:cn-direct-50b374af2b74':
       - 'https://dns.alidns.com/dns-query#DIRECT'
       - 'https://doh.pub/dns-query#DIRECT'
 
@@ -168,7 +168,7 @@ proxy-groups:
     empty-fallback: REJECT
 
 rule-providers:
-  p0-claude-bb8ab68d7a6e:
+  p0-claude-7d95409524b3:
     type: inline
     behavior: classical
     payload:
@@ -207,9 +207,7 @@ rule-providers:
       - 'DOMAIN-SUFFIX,sentry.io'
       - 'DOMAIN-SUFFIX,statsigapi.net'
       - 'DOMAIN-SUFFIX,siftscience.com'
-      - 'DOMAIN-KEYWORD,datadog'
-      - 'DOMAIN-KEYWORD,sentry'
-      - 'DOMAIN-KEYWORD,sift'
+      - 'DOMAIN-SUFFIX,sift.com'
       - 'DOMAIN-SUFFIX,intercom.io'
       - 'DOMAIN-SUFFIX,intercomcdn.com'
       - 'DOMAIN-SUFFIX,intercomassets.com'
@@ -1054,7 +1052,7 @@ rule-providers:
       - '+.youtube.com'
       - 'registry.npmjs.org'
       - 'storage.googleapis.com'
-  cn-direct-25d19e7bda90:
+  cn-direct-50b374af2b74:
     type: inline
     behavior: domain
     payload:
@@ -3455,6 +3453,7 @@ rule-providers:
       - '+.myssl.com'
       - '+.myyx618.com'
       - '+.mzgjbj.com'
+      - '+.mzstatic.com'
       - '+.nadianshi.com'
       - '+.naixuecha.com'
       - '+.nanhaicorp.com'
@@ -4783,6 +4782,9 @@ rule-providers:
       - '+.zzzmap.com'
       - '36kr.com'
       - 'aixifan.com'
+      - 'appldnld.apple.com'
+      - 'appldnld.apple.com.edgesuite.net'
+      - 'appldnld.g.aaplimg.com'
       - 'bitauto.com'
       - 'captive.apple.com'
       - 'cdn.meeting.tencent.com'
@@ -4790,8 +4792,14 @@ rule-providers:
       - 'dns.alidns.com'
       - 'doh.pub'
       - 'fqnovel.com'
+      - 'gdmf-ados.apple.com'
+      - 'gdmf.apple.com'
+      - 'gg.apple.com'
+      - 'gs.apple.com'
+      - 'gsra.apple.com'
       - 'hupu.com'
       - 'ifanrusercontent.com'
+      - 'ig.apple.com'
       - 'jiemian.com'
       - 'kkmh.com'
       - 'kuaiduizuoye.com'
@@ -4799,6 +4807,8 @@ rule-providers:
       - 'meeting.tencent.com'
       - 'meitu.com'
       - 'meitudata.com'
+      - 'mesu.apple.com'
+      - 'mesu.g.aaplimg.com'
       - 'mihoyo.com'
       - 'ndstatic.cdn.bcebos.com'
       - 'qdmm.com'
@@ -4809,9 +4819,18 @@ rule-providers:
       - 'staticiot.cdn.bcebos.com'
       - 'staticsns.cdn.bcebos.com'
       - 'suning.com'
+      - 'swcdn.apple.com'
+      - 'swcdn.g.aaplimg.com'
+      - 'swdist.apple.com'
+      - 'swdownload.apple.com'
+      - 'swscan.apple.com'
       - 'time-ios.apple.com'
       - 'time.apple.com'
       - 'umiwi.com'
+      - 'updates-http.cdn-apple.com'
+      - 'updates-http.g.aaplimg.com'
+      - 'updates.cdn-apple.com'
+      - 'updates.g.aaplimg.com'
       - 'v3-dy-o.zjcdn.com'
       - 'v3mh.com'
       - 'v5-dy-ov-experiment.zjcdn.com'
@@ -4824,8 +4843,8 @@ rule-providers:
 
 rules:
   # 专项优先。第二条拒绝不支持 UDP 等情况下的越级回退
-  - RULE-SET,p0-claude-bb8ab68d7a6e,Claude专用
-  - RULE-SET,p0-claude-bb8ab68d7a6e,REJECT
+  - RULE-SET,p0-claude-7d95409524b3,Claude专用
+  - RULE-SET,p0-claude-7d95409524b3,REJECT
   - RULE-SET,p0-muse-08e7c23b3eb0,Muse专用
   - RULE-SET,p0-muse-08e7c23b3eb0,REJECT
   - RULE-SET,p0-siri3-extra-d407e1c037b7,Siri 3 扩展解锁
@@ -4857,7 +4876,7 @@ rules:
   - RULE-SET,overseas-931fb618b9fd,REJECT
 
   # 双源核验国内业务直连（含精准根域、媒体 CDN 与苹果国内基础服务）
-  - RULE-SET,cn-direct-25d19e7bda90,DIRECT
+  - RULE-SET,cn-direct-50b374af2b74,DIRECT
 
   # 兜底
   - GEOIP,CN,DIRECT

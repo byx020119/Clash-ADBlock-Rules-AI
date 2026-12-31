@@ -66,15 +66,15 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 
 | 规则构成 | Standard 标准版 | Lite 轻量版 |
 | :--- | ---: | ---: |
-| 专项优先代理 | <!--count:p0.total-->135 | <!--count:p0.total-->135 |
-| 国内业务直连 | <!--count:cn.total-->3,763 | <!--count:cn.total-->3,763 |
+| 专项优先代理 | <!--count:p0.total-->133 | <!--count:p0.total-->133 |
+| 国内业务直连 | <!--count:cn.total-->3,784 | <!--count:cn.total-->3,784 |
 | 广告拦截 | <!--count:ads.standard.total-->62,552 | <!--count:ads.lite-->661 |
 | 海外例外 | <!--count:overseas.total-->42 | <!--count:overseas.total-->42 |
 | 本地与私网直连 | <!--count:local.total-->12 | <!--count:local.total-->12 |
 | Tailscale 组网 | <!--count:tailnet.total-->2 | <!--count:tailnet.total-->2 |
 | WebRTC 防泄漏 | <!--count:webrtc.total-->4 | <!--count:webrtc.total-->4 |
 | GEOIP 与兜底 | <!--count:fallback.total-->3 | <!--count:fallback.total-->3 |
-| **总计** | **<!--count:standard.total-->66,513** | **<!--count:lite.total-->4,622** |
+| **总计** | **<!--count:standard.total-->66,532** | **<!--count:lite.total-->4,641** |
 
 条目数随[每日构建](manifest.json)自动更新，五个专项已合并去重。
 
@@ -146,12 +146,12 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 
 | 规则集 | 范围 | 条数 | 直链 |
 | :--- | :--- | ---: | :---: |
-| [Claude / Claude Code](rules/p0/claude.list) | 登录、验证、API 与开发工具 | <!--count:p0.claude-->60 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/claude.list) |
+| [Claude / Claude Code](rules/p0/claude.list) | 登录、验证、API 与开发工具 | <!--count:p0.claude-->58 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/claude.list) |
 | [Meta Muse](rules/p0/muse.list) | Muse、Meta AI、账号与相关后端 | <!--count:p0.muse-->33 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/muse.list) |
 | [Siri 2 解锁](rules/p0/siri2.list) | 两代共用的 Siri、Apple Intelligence 与 PCC | <!--count:p0.siri2-->21 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri2.list) |
 | [Siri 3 扩展解锁](rules/p0/siri3-extra.list) | 三代新增的 Siri AI 接入点 | <!--count:p0.siri3.extra-->11 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri3-extra.list) |
 | [Telegram 推送](rules/p0/telegram.list) | Apple APNs 域名与网段 | <!--count:p0.telegram-->10 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/telegram.list) |
-| [五项合集](rules/p0/all.list) | 合并去重，适合共用一个出口 | <!--count:p0.total-->135 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/all.list) |
+| [五项合集](rules/p0/all.list) | 合并去重，适合共用一个出口 | <!--count:p0.total-->133 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/all.list) |
 
 ### 国内直连、海外例外与广告过滤
 
@@ -159,7 +159,7 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 
 | 规则集 | Behavior | 条数 | 直链 |
 | :--- | :--- | ---: | :---: |
-| [国内业务直连](rules/domain/cn.mrs) · [文本](rules/domain/cn.txt) | `domain` | <!--count:cn.total-->3,763 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/cn.mrs) |
+| [国内业务直连](rules/domain/cn.mrs) · [文本](rules/domain/cn.txt) | `domain` | <!--count:cn.total-->3,784 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/cn.mrs) |
 | [海外例外](rules/domain/overseas.mrs) · [文本](rules/domain/overseas.txt) | `domain` | <!--count:overseas.total-->42 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/overseas.mrs) |
 | [Lite 广告](rules/domain/ads-lite.mrs) · [文本](rules/domain/ads-lite.txt) | `domain` | <!--count:ads.lite-->661 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/ads-lite.mrs) |
 | [Standard 广告域名](rules/domain/ads-standard.mrs) | `domain` | <!--count:ads.standard.domain-->62,444 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/ads-standard.mrs) |
@@ -176,6 +176,7 @@ Standard 共 **<!--count:ads.standard.total-->62,552 条广告规则**。海外�
 
 - **专项优先**：每组专项使用各自策略组访问 Cloudflare / Google DoH；Siri 业务与 DNS 均先匹配扩展再匹配基础，避免 `apple-relay.akamaized.net` 等条目被基础组的 `apple-relay` 关键词抢先命中。
 - **常规分流**：国内白名单直连并走阿里 / 腾讯 DoH；海外例外与未分类域名经日常代理查询 Cloudflare / Google DoH（未分类目标命中 `GEOIP,CN` 时走直连）；局域网域名和 Tailscale 分别保留系统解析与 MagicDNS。
+- **Apple 服务**：[系统更新](https://support.apple.com/zh-cn/101555)的目录和下载主机、商店静态资源走直连。国内 iCloud 的 `.cn` 域名直连，共用的 `icloud-content.com` 按目标 IP 分流，境内直连、境外走日常代理。规则无法识别 Apple 账户地区。Siri、专用代理和推送继续走对应专项。
 - **兜底保护**：节点组为空或所选节点不支持 UDP 时，专项直接拒绝该连接，防止越级落入国内直连或其他出口（支持 TCP 回退的应用会自动切回 TCP）；订阅中的直连类型节点也会自动过滤。
 - **解析引导**：代理节点域名与直连请求走国内 DoH，引导 DNS 使用阿里与腾讯。内核启动时提示 classical 规则集在 DNS 中仅匹配域名属正常现象，IP 与 ASN 仍照常参与业务分流。
 

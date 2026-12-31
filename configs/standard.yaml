@@ -43,7 +43,7 @@ dns:
     - 'https://dns.google/dns-query#日常代理'
   nameserver-policy:
     # 与业务共用专项规则和策略组，优先于通用 DNS 分流
-    'rule-set:p0-claude-bb8ab68d7a6e,p0-claude-live':
+    'rule-set:p0-claude-7d95409524b3,p0-claude-live':
       - 'https://1.1.1.1/dns-query#Claude专用'
       - 'https://dns.google/dns-query#Claude专用'
     'rule-set:p0-muse-08e7c23b3eb0,p0-muse-live':
@@ -168,7 +168,7 @@ proxy-groups:
     empty-fallback: REJECT
 
 rule-providers:
-  p0-claude-bb8ab68d7a6e:
+  p0-claude-7d95409524b3:
     type: inline
     behavior: classical
     payload:
@@ -207,9 +207,7 @@ rule-providers:
       - 'DOMAIN-SUFFIX,sentry.io'
       - 'DOMAIN-SUFFIX,statsigapi.net'
       - 'DOMAIN-SUFFIX,siftscience.com'
-      - 'DOMAIN-KEYWORD,datadog'
-      - 'DOMAIN-KEYWORD,sentry'
-      - 'DOMAIN-KEYWORD,sift'
+      - 'DOMAIN-SUFFIX,sift.com'
       - 'DOMAIN-SUFFIX,intercom.io'
       - 'DOMAIN-SUFFIX,intercomcdn.com'
       - 'DOMAIN-SUFFIX,intercomassets.com'
@@ -392,8 +390,8 @@ rule-providers:
 
 rules:
   # 专项优先。第二条拒绝不支持 UDP 等情况下的越级回退
-  - RULE-SET,p0-claude-bb8ab68d7a6e,Claude专用
-  - RULE-SET,p0-claude-bb8ab68d7a6e,REJECT
+  - RULE-SET,p0-claude-7d95409524b3,Claude专用
+  - RULE-SET,p0-claude-7d95409524b3,REJECT
   - RULE-SET,p0-claude-live,Claude专用
   - RULE-SET,p0-claude-live,REJECT
   - RULE-SET,p0-muse-08e7c23b3eb0,Muse专用
