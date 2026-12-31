@@ -24,7 +24,7 @@ from sources import check, digest, load
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET_REPO = "byx020119/Clash-ADBlock-Rules-AI"
-TARGET_BRANCH = "main"
+TARGET_BRANCH = "beta"
 # Group filters use the runtime adapter type (e.g. RejectDrop), not just YAML names.
 NODE_EXCLUDE = "(?i)^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|Tailscale)$"
 GLOBAL_EXCLUDE = NODE_EXCLUDE + "|套餐到期|套餐重置|订阅获取时间|剩余流量|流量重置|到期时间"
@@ -170,8 +170,8 @@ def render_config(
     domestic = add_set("cn-direct", "domain", "cn")
 
     header = [
-        f"# Clash-ADBlock-Rules-AI / {profile} ({mode_label})",
-        f"# https://github.com/{TARGET_REPO} | Sources and licenses: manifest.json, NOTICE",
+        f"# Clash-ADBlock-Rules-AI / {TARGET_BRANCH} / {profile} ({mode_label})",
+        f"# https://github.com/{TARGET_REPO}/tree/{TARGET_BRANCH} | Sources and licenses: manifest.json, NOTICE",
         "# 按原始配置导入后，在客户端勾选独立的机场节点来源。",
         "# 只内置 Tailscale。未绑定机场或自建出口时，日常代理和专项拒绝连接。",
         "",

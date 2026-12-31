@@ -1,5 +1,5 @@
-# Clash-ADBlock-Rules-AI / standard (Standalone (Inline))
-# https://github.com/byx020119/Clash-ADBlock-Rules-AI | Sources and licenses: manifest.json, NOTICE
+# Clash-ADBlock-Rules-AI / beta / standard (Standalone (Inline))
+# https://github.com/byx020119/Clash-ADBlock-Rules-AI/tree/beta | Sources and licenses: manifest.json, NOTICE
 # 按原始配置导入后，在客户端勾选独立的机场节点来源。
 # 只内置 Tailscale。未绑定机场或自建出口时，日常代理和专项拒绝连接。
 

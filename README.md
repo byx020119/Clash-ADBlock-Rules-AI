@@ -4,7 +4,7 @@
 
 <div align="center">
 
-# Clash-ADBlock-Rules-AI
+# Clash-ADBlock-Rules-AI · Beta
 
 **按应用选择出口，专项 DNS 跟随对应策略组**
 
@@ -24,19 +24,22 @@
 
 ## 规则链接
 
+> [!NOTE]
+> **Beta 试用版** · 本页的配置和在线规则集都来自 `beta` 分支。建议新增一份配置，保留[正式版](<https://github.com/byx020119/Clash-ADBlock-Rules-AI/tree/main>)以便切回。Beta 随测试版本发布，正式版的每日构建不会覆盖这里的规则。
+
 > [!IMPORTANT]
 > 本项目不含机场节点。先将机场订阅添加到「节点库」，再从下方任选一版导入为 **原始配置**，最后到[代理集合](#代理集合怎么选)里只开启自己的机场订阅即可。
 
-**[Standard 标准版](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml) · 推荐**　按精确主机、域名后缀与 IPv4 地址拦截广告。
+**[Standard 标准版](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/configs/standard.yaml) · 推荐**　按精确主机、域名后缀与 IPv4 地址拦截广告。
 
 ```text
-https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/standard.yaml
+https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/configs/standard.yaml
 ```
 
-**[Lite 轻量版](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml)**　仅拦截双源共同确认的精确广告主机。
+**[Lite 轻量版](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/configs/lite.yaml)**　仅拦截双源共同确认的精确广告主机。
 
 ```text
-https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/lite.yaml
+https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/configs/lite.yaml
 ```
 
 ## 手机导入
@@ -76,7 +79,7 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 | GEOIP 与兜底 | <!--count:fallback.total-->3 | <!--count:fallback.total-->3 |
 | **总计** | **<!--count:standard.total-->66,532** | **<!--count:lite.total-->4,641** |
 
-条目数随[每日构建](manifest.json)自动更新，五个专项已合并去重。
+条目数来自本次[构建清单](manifest.json)，五个专项已合并去重。
 
 <details>
 <summary><strong>独立内联版</strong> · 下载包含全部规则的单个 YAML 文件</summary>
@@ -146,12 +149,12 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 
 | 规则集 | 范围 | 条数 | 直链 |
 | :--- | :--- | ---: | :---: |
-| [Claude / Claude Code](rules/p0/claude.list) | 登录、验证、API 与开发工具 | <!--count:p0.claude-->58 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/claude.list) |
-| [Meta Muse](rules/p0/muse.list) | Muse、Meta AI、账号与相关后端 | <!--count:p0.muse-->33 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/muse.list) |
-| [Siri 2 解锁](rules/p0/siri2.list) | 两代共用的 Siri、Apple Intelligence 与 PCC | <!--count:p0.siri2-->21 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri2.list) |
-| [Siri 3 扩展解锁](rules/p0/siri3-extra.list) | 三代新增的 Siri AI 接入点 | <!--count:p0.siri3.extra-->11 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri3-extra.list) |
-| [Telegram 推送](rules/p0/telegram.list) | Apple APNs 域名与网段 | <!--count:p0.telegram-->10 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/telegram.list) |
-| [五项合集](rules/p0/all.list) | 合并去重，适合共用一个出口 | <!--count:p0.total-->133 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/all.list) |
+| [Claude / Claude Code](rules/p0/claude.list) | 登录、验证、API 与开发工具 | <!--count:p0.claude-->58 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/p0/claude.list) |
+| [Meta Muse](rules/p0/muse.list) | Muse、Meta AI、账号与相关后端 | <!--count:p0.muse-->33 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/p0/muse.list) |
+| [Siri 2 解锁](rules/p0/siri2.list) | 两代共用的 Siri、Apple Intelligence 与 PCC | <!--count:p0.siri2-->21 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/p0/siri2.list) |
+| [Siri 3 扩展解锁](rules/p0/siri3-extra.list) | 三代新增的 Siri AI 接入点 | <!--count:p0.siri3.extra-->11 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/p0/siri3-extra.list) |
+| [Telegram 推送](rules/p0/telegram.list) | Apple APNs 域名与网段 | <!--count:p0.telegram-->10 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/p0/telegram.list) |
+| [五项合集](rules/p0/all.list) | 合并去重，适合共用一个出口 | <!--count:p0.total-->133 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/p0/all.list) |
 
 ### 国内直连、海外例外与广告过滤
 
@@ -159,12 +162,12 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 
 | 规则集 | Behavior | 条数 | 直链 |
 | :--- | :--- | ---: | :---: |
-| [国内业务直连](rules/domain/cn.mrs) · [文本](rules/domain/cn.txt) | `domain` | <!--count:cn.total-->3,784 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/cn.mrs) |
-| [海外例外](rules/domain/overseas.mrs) · [文本](rules/domain/overseas.txt) | `domain` | <!--count:overseas.total-->42 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/overseas.mrs) |
-| [Lite 广告](rules/domain/ads-lite.mrs) · [文本](rules/domain/ads-lite.txt) | `domain` | <!--count:ads.lite-->661 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/ads-lite.mrs) |
-| [Standard 广告域名](rules/domain/ads-standard.mrs) | `domain` | <!--count:ads.standard.domain-->62,444 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/ads-standard.mrs) |
-| [Standard 广告 IPv4](rules/ipcidr/ads-standard-ip.mrs) | `ipcidr` | <!--count:ads.standard.ip-->108 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/ipcidr/ads-standard-ip.mrs) |
-| [本地域名](rules/domain/local.mrs) 与 [私网网段](rules/ipcidr/local.mrs) | `domain` / `ipcidr` | <!--count:local.total-->12 | [域名 Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/local.mrs) · [网段 Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/ipcidr/local.mrs) |
+| [国内业务直连](rules/domain/cn.mrs) · [文本](rules/domain/cn.txt) | `domain` | <!--count:cn.total-->3,784 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/domain/cn.mrs) |
+| [海外例外](rules/domain/overseas.mrs) · [文本](rules/domain/overseas.txt) | `domain` | <!--count:overseas.total-->42 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/domain/overseas.mrs) |
+| [Lite 广告](rules/domain/ads-lite.mrs) · [文本](rules/domain/ads-lite.txt) | `domain` | <!--count:ads.lite-->661 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/domain/ads-lite.mrs) |
+| [Standard 广告域名](rules/domain/ads-standard.mrs) | `domain` | <!--count:ads.standard.domain-->62,444 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/domain/ads-standard.mrs) |
+| [Standard 广告 IPv4](rules/ipcidr/ads-standard-ip.mrs) | `ipcidr` | <!--count:ads.standard.ip-->108 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/ipcidr/ads-standard-ip.mrs) |
+| [本地域名](rules/domain/local.mrs) 与 [私网网段](rules/ipcidr/local.mrs) | `domain` / `ipcidr` | <!--count:local.total-->12 | [域名 Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/domain/local.mrs) · [网段 Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/ipcidr/local.mrs) |
 
 Standard 共 **<!--count:ads.standard.total-->62,552 条广告规则**。海外例外（如 `wetv.qq.com`、`google.cn`）应排在国内直连之前。
 
@@ -195,7 +198,7 @@ Standard 共 **<!--count:ads.standard.total-->62,552 条广告规则**。海外�
 
 ## 更新方式
 
-仓库通过 [GitHub Actions](.github/workflows/sync-clash.yml) **每日自动构建**，客户端的机场订阅、在线规则集和整份配置相互独立更新：
+客户端会分别更新机场订阅、在线规则集和整份配置。Beta 订阅只获取 `beta` 分支已发布的版本。
 
 | 更新内容 | 操作方式 |
 | --- | --- |
@@ -209,9 +212,9 @@ Standard 共 **<!--count:ads.standard.total-->62,552 条广告规则**。海外�
 <details>
 <summary>每日构建与专项快照</summary>
 
-每日从最新上游重新筛选并自动反映增删，校验或测试不通过时会暂停发布，仅在规则有变化时向 `main` 追加提交，详见[构建记录](https://github.com/byx020119/Clash-ADBlock-Rules-AI/actions/workflows/sync-clash.yml)。
+正式版每日从最新上游重新筛选并自动反映增删，校验或测试不通过时会暂停发布，仅在规则有变化时向 `main` 追加提交，详见[构建记录](https://github.com/byx020119/Clash-ADBlock-Rules-AI/actions/workflows/sync-clash.yml)。
 
-远程版内置了完整的专项快照，同时用在线列表补充每日新增；即使首次拉取在线列表失败，内置快照仍可生效。若上游删改了已有专项，刷新整份 YAML 即可同步清理旧快照。
+远程版内置了完整的专项快照，同时用在线列表补充新增规则；即使首次拉取在线列表失败，内置快照仍可生效。若上游删改了已有专项，刷新整份 YAML 即可同步清理旧快照。
 
 </details>
 

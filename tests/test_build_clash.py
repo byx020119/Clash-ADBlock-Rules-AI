@@ -167,6 +167,12 @@ class BuiltArtifactTests(unittest.TestCase):
             self.assertIn(path, self.manifest["outputs"])
             self.assertIn(f"]({url})", readme)
             self.assertIn(f"```text\n{url}\n```", readme)
+            providers = yaml.safe_load((ROOT / path).read_text("utf-8"))["rule-providers"]
+            urls = [v["url"] for v in providers.values() if v["type"] == "http"]
+            self.assertTrue(urls)
+            for remote in urls:
+                self.assertTrue(remote.startswith(f"{base}/rules/"), remote)
+                self.assertIn(remote.removeprefix(f"{base}/"), self.manifest["outputs"])
 
     def test_readme_count_refresh_preserves_links(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

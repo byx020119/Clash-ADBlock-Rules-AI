@@ -1,5 +1,5 @@
-# Clash-ADBlock-Rules-AI / lite (Remote MRS)
-# https://github.com/byx020119/Clash-ADBlock-Rules-AI | Sources and licenses: manifest.json, NOTICE
+# Clash-ADBlock-Rules-AI / beta / lite (Remote MRS)
+# https://github.com/byx020119/Clash-ADBlock-Rules-AI/tree/beta | Sources and licenses: manifest.json, NOTICE
 # 按原始配置导入后，在客户端勾选独立的机场节点来源。
 # 只内置 Tailscale。未绑定机场或自建出口时，日常代理和专项拒绝连接。
 
@@ -234,7 +234,7 @@ rule-providers:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/claude.list
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/p0/claude.list
     interval: 86400
   p0-muse-08e7c23b3eb0:
     type: inline
@@ -277,7 +277,7 @@ rule-providers:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/muse.list
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/p0/muse.list
     interval: 86400
   p0-siri3-extra-d407e1c037b7:
     type: inline
@@ -298,7 +298,7 @@ rule-providers:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri3-extra.list
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/p0/siri3-extra.list
     interval: 86400
   p0-siri2-0c1bc99538eb:
     type: inline
@@ -329,7 +329,7 @@ rule-providers:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/siri2.list
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/p0/siri2.list
     interval: 86400
   p0-telegram-2517937b2d51:
     type: inline
@@ -349,37 +349,37 @@ rule-providers:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/p0/telegram.list
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/p0/telegram.list
     interval: 86400
   local-domain:
     type: http
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/local.mrs
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/domain/local.mrs
     interval: 86400
   local-ip:
     type: http
     behavior: ipcidr
     format: mrs
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/ipcidr/local.mrs
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/ipcidr/local.mrs
     interval: 86400
   ads-lite:
     type: http
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/ads-lite.mrs
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/domain/ads-lite.mrs
     interval: 86400
   overseas:
     type: http
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/overseas.mrs
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/domain/overseas.mrs
     interval: 86400
   cn-direct:
     type: http
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/cn.mrs
+    url: https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/beta/rules/domain/cn.mrs
     interval: 86400
 
 rules:
