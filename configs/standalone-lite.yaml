@@ -65,7 +65,7 @@ dns:
     'rule-set:overseas-931fb618b9fd':
       - 'https://1.1.1.1/dns-query#日常代理'
       - 'https://dns.google/dns-query#日常代理'
-    'rule-set:cn-direct-50b374af2b74':
+    'rule-set:cn-direct-a083b073ea50':
       - 'https://dns.alidns.com/dns-query#DIRECT'
       - 'https://doh.pub/dns-query#DIRECT'
 
@@ -341,7 +341,7 @@ rule-providers:
       - '::1/128'
       - 'fc00::/7'
       - 'fe80::/10'
-  ads-lite-b3f9fb4e3b0f:
+  ads-lite-ea867e2bfb4d:
     type: inline
     behavior: domain
     payload:
@@ -891,6 +891,8 @@ rule-providers:
       - 'smartad.10010.com'
       - 'sms.ads.oppomobile.com'
       - 'ssapi.anythinktech.com'
+      - 'ssp-sdk-api.jiguang.cn'
+      - 'ssp-sdk-status.jiguang.cn'
       - 'ssp.cloooud.com'
       - 'static-s.iqiyi.com'
       - 'static.ads-twitter.com'
@@ -1052,7 +1054,7 @@ rule-providers:
       - '+.youtube.com'
       - 'registry.npmjs.org'
       - 'storage.googleapis.com'
-  cn-direct-50b374af2b74:
+  cn-direct-a083b073ea50:
     type: inline
     behavior: domain
     payload:
@@ -3061,7 +3063,6 @@ rule-providers:
       - '+.kimi.com'
       - '+.kimiss.com'
       - '+.kimxz.com'
-      - '+.kingdee.com'
       - '+.kinghomechina.com'
       - '+.kiwa-tech.com'
       - '+.kiwiot.com'
@@ -3518,7 +3519,6 @@ rule-providers:
       - '+.nx-sc.com'
       - '+.nzsiteres.com'
       - '+.ocwms.com'
-      - '+.oeeee.com'
       - '+.offcn.com'
       - '+.officese.com'
       - '+.ofweek.com'
@@ -4273,7 +4273,6 @@ rule-providers:
       - '+.weixin.com'
       - '+.weixinbridge.com'
       - '+.weixinsxy.com'
-      - '+.weiyangx.com'
       - '+.weiyun.com'
       - '+.wenjuan.com'
       - '+.wenkeju.com'
@@ -4423,7 +4422,6 @@ rule-providers:
       - '+.xingjiesj.com'
       - '+.xinhuanet.com'
       - '+.xinhuashudian.com'
-      - '+.xinhuaxmt.com'
       - '+.xinli001.com'
       - '+.xinpianchang.com'
       - '+.xinrenxinshi.com'
@@ -4624,7 +4622,6 @@ rule-providers:
       - '+.yunxiao.com'
       - '+.yunxinfw.com'
       - '+.yunxiu.com'
-      - '+.yunzhijia.com'
       - '+.yunzhuxue.com'
       - '+.yupao.com'
       - '+.yupaowang.com'
@@ -4869,14 +4866,14 @@ rules:
   - AND,((NETWORK,UDP),(DST-PORT,3478/5349/19302-19309)),REJECT
 
   # 广告拦截
-  - RULE-SET,ads-lite-b3f9fb4e3b0f,广告拦截
+  - RULE-SET,ads-lite-ea867e2bfb4d,广告拦截
 
   # 海外例外（优先于国内白名单）
   - RULE-SET,overseas-931fb618b9fd,日常代理
   - RULE-SET,overseas-931fb618b9fd,REJECT
 
   # 双源核验国内业务直连（含精准根域、媒体 CDN 与苹果国内基础服务）
-  - RULE-SET,cn-direct-50b374af2b74,DIRECT
+  - RULE-SET,cn-direct-a083b073ea50,DIRECT
 
   # 兜底
   - GEOIP,CN,DIRECT

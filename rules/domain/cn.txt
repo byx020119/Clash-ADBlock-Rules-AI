@@ -2003,7 +2003,6 @@
 +.kimi.com
 +.kimiss.com
 +.kimxz.com
-+.kingdee.com
 +.kinghomechina.com
 +.kiwa-tech.com
 +.kiwiot.com
@@ -2460,7 +2459,6 @@
 +.nx-sc.com
 +.nzsiteres.com
 +.ocwms.com
-+.oeeee.com
 +.offcn.com
 +.officese.com
 +.ofweek.com
@@ -3215,7 +3213,6 @@
 +.weixin.com
 +.weixinbridge.com
 +.weixinsxy.com
-+.weiyangx.com
 +.weiyun.com
 +.wenjuan.com
 +.wenkeju.com
@@ -3365,7 +3362,6 @@
 +.xingjiesj.com
 +.xinhuanet.com
 +.xinhuashudian.com
-+.xinhuaxmt.com
 +.xinli001.com
 +.xinpianchang.com
 +.xinrenxinshi.com
@@ -3566,7 +3562,6 @@
 +.yunxiao.com
 +.yunxinfw.com
 +.yunxiu.com
-+.yunzhijia.com
 +.yunzhuxue.com
 +.yupao.com
 +.yupaowang.com
