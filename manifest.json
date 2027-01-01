@@ -4,9 +4,9 @@
   },
   "counts": {
     "ads.lite": 663,
-    "ads.standard.domain": 62844,
+    "ads.standard.domain": 63222,
     "ads.standard.ip": 108,
-    "ads.standard.total": 62952,
+    "ads.standard.total": 63330,
     "cn.total": 3779,
     "fallback.total": 3,
     "lite.total": 4638,
@@ -18,7 +18,7 @@
     "p0.siri3.extra": 11,
     "p0.telegram": 10,
     "p0.total": 133,
-    "standard.total": 66927,
+    "standard.total": 67305,
     "tailnet.total": 2,
     "webrtc.total": 4
   },
@@ -26,8 +26,8 @@
     "anti": {
       "path": "anti-ad-surge.txt",
       "repo": "privacy-protection-tools/anti-AD",
-      "revision": "035a8c1756a96248cfe7ea664260891299fe802e",
-      "sha256": "3f748cd5d5369b71935c511d0f2f083fa3600c0768d3363f5112367b908e277b"
+      "revision": "31a803af4decaccd21f7c419b8721a4c9a873ba1",
+      "sha256": "1f89ea3c8d6b14ffb8d4027422b29b466ea71e9cd7d08d7aaa7abb5fd3d0a603"
     },
     "awa": {
       "path": "Filters/AWAvenue-Ads-Rule-Surge-RULE-SET-Only.Ads.list",
@@ -38,20 +38,20 @@
     "felix": {
       "path": "accelerated-domains.china.conf",
       "repo": "felixonmars/dnsmasq-china-list",
-      "revision": "cec9ce1eb38bc8feced1282cf494a82e4e8b1e5f",
-      "sha256": "480cb73504d5de7fd02d697e7b861a2de1e566f098666d1b23f40e88fa9dc300"
+      "revision": "1353593db277f38fc4fad54ead95b9671183c342",
+      "sha256": "9b6fd0a07c79aaa0bb22bd34478a39cdd4d2424790d6eb0c9c635e172c47002b"
     },
     "johnshall": {
       "path": "sr_ad_only.conf",
       "repo": "Johnshall/Shadowrocket-ADBlock-Rules-Forever",
-      "revision": "76e3fa1a0cb9d4fe1b173e5003c2cd5ab56e45ca",
-      "sha256": "ccb5af8e4ac85f1c6990117ae95f8013f0e65934604bce3b0b178fc50e7bb8d9"
+      "revision": "dd938917115a948e941346582af2cc253c36c011",
+      "sha256": "1eacd4d122c7c10805e68e6aa4896b59f9ba15f32c9b5f79119ec8c474cb5b8e"
     },
     "v2fly": {
       "path": "data/",
       "repo": "v2fly/domain-list-community",
-      "revision": "a54b319844636541ebe75d7b0d35cf390cd631a6",
-      "sha256": "7be460a8d5a5a208bc3643195a67e3acf2e846c9be9d1ad384ecd9f4cfbdc0f2"
+      "revision": "6b562c47662274fd1c274e0ff6add469d31e3d14",
+      "sha256": "981174c9c687c805d3c165825c024c77552aab6d0276b21da65a9536797a0322"
     }
   },
   "outputs": {
@@ -64,8 +64,8 @@
       "sha256": "61b20a53ddfd5992e1eb5c993e62fd6a8232f2201e59d84b9ed1ea05f4e5ebee"
     },
     "configs/standalone-standard.yaml": {
-      "bytes": 2033249,
-      "sha256": "18ba07b1b66983e0b4a91820cde42c32502879e462fe7a7acbb6084f1930bcd6"
+      "bytes": 2045096,
+      "sha256": "1080680a43b54e893e3612904fc26a3b1efc7c1d46b4ac388e9dbf59330c8a83"
     },
     "configs/standard.yaml": {
       "bytes": 15425,
@@ -80,12 +80,12 @@
       "sha256": "fae16abbb896c4da1d942c5023ad439d78267b8a5a30398a622a0b619515bebd"
     },
     "rules/domain/ads-standard.mrs": {
-      "bytes": 519193,
-      "sha256": "646ce1a1f02232be9a3efd97b8e056dcdac414b6d32728c6724d6000283693ea"
+      "bytes": 572528,
+      "sha256": "19b41e515bcc48c524d04d9a76e486e08249a31c6eb8ba42a441abc2a837516b"
     },
     "rules/domain/ads-standard.txt": {
-      "bytes": 1294578,
-      "sha256": "42e01d567d27e4d6908da5dbb8c08f381a3fb81b6c198e57cdb85646ea64995d"
+      "bytes": 1302645,
+      "sha256": "0f809f17986077d8d68d5dbb240fa18b906943da0ff0efa52b39976a2fb380bd"
     },
     "rules/domain/cn.mrs": {
       "bytes": 24439,
@@ -164,7 +164,7 @@
   },
   "selection": {
     "active_families": 127,
-    "anti_suffix": 107233,
+    "anti_suffix": 108650,
     "awa_exact": 670,
     "business_apex": [
       "36kr.com",
@@ -196,14 +196,14 @@
       "zybang.com"
     ],
     "dual": 3176,
-    "felix_domains": 107611,
+    "felix_domains": 107645,
     "new_family": 0,
     "primary": 539,
     "priority_overrides": [
       "+.metrics.icloud.com"
     ],
     "standard_exact": 543,
-    "standard_suffix": 62301,
+    "standard_suffix": 62679,
     "v2fly_files": 1572,
     "vetoed": [
       "doudou.com",
