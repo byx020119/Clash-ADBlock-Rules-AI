@@ -68,13 +68,13 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 | :--- | ---: | ---: |
 | 专项优先代理 | <!--count:p0.total-->133 | <!--count:p0.total-->133 |
 | 国内业务直连 | <!--count:cn.total-->3,779 | <!--count:cn.total-->3,779 |
-| 广告拦截 | <!--count:ads.standard.total-->63,330 | <!--count:ads.lite-->663 |
+| 广告拦截 | <!--count:ads.standard.total-->63,699 | <!--count:ads.lite-->663 |
 | 海外例外 | <!--count:overseas.total-->42 | <!--count:overseas.total-->42 |
 | 本地与私网直连 | <!--count:local.total-->12 | <!--count:local.total-->12 |
 | Tailscale 组网 | <!--count:tailnet.total-->2 | <!--count:tailnet.total-->2 |
 | WebRTC 防泄漏 | <!--count:webrtc.total-->4 | <!--count:webrtc.total-->4 |
 | GEOIP 与兜底 | <!--count:fallback.total-->3 | <!--count:fallback.total-->3 |
-| **总计** | **<!--count:standard.total-->67,305** | **<!--count:lite.total-->4,638** |
+| **总计** | **<!--count:standard.total-->67,674** | **<!--count:lite.total-->4,638** |
 
 条目数随[每日构建](manifest.json)自动更新，五个专项已合并去重。
 
@@ -162,11 +162,11 @@ https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/configs/
 | [国内业务直连](rules/domain/cn.mrs) · [文本](rules/domain/cn.txt) | `domain` | <!--count:cn.total-->3,779 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/cn.mrs) |
 | [海外例外](rules/domain/overseas.mrs) · [文本](rules/domain/overseas.txt) | `domain` | <!--count:overseas.total-->42 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/overseas.mrs) |
 | [Lite 广告](rules/domain/ads-lite.mrs) · [文本](rules/domain/ads-lite.txt) | `domain` | <!--count:ads.lite-->663 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/ads-lite.mrs) |
-| [Standard 广告域名](rules/domain/ads-standard.mrs) | `domain` | <!--count:ads.standard.domain-->63,222 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/ads-standard.mrs) |
+| [Standard 广告域名](rules/domain/ads-standard.mrs) | `domain` | <!--count:ads.standard.domain-->63,591 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/ads-standard.mrs) |
 | [Standard 广告 IPv4](rules/ipcidr/ads-standard-ip.mrs) | `ipcidr` | <!--count:ads.standard.ip-->108 | [Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/ipcidr/ads-standard-ip.mrs) |
 | [本地域名](rules/domain/local.mrs) 与 [私网网段](rules/ipcidr/local.mrs) | `domain` / `ipcidr` | <!--count:local.total-->12 | [域名 Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/domain/local.mrs) · [网段 Raw](https://raw.githubusercontent.com/byx020119/Clash-ADBlock-Rules-AI/main/rules/ipcidr/local.mrs) |
 
-Standard 共 **<!--count:ads.standard.total-->63,330 条广告规则**。海外例外（如 `wetv.qq.com`、`google.cn`）应排在国内直连之前。
+Standard 共 **<!--count:ads.standard.total-->63,699 条广告规则**。海外例外（如 `wetv.qq.com`、`google.cn`）应排在国内直连之前。
 
 ---
 
